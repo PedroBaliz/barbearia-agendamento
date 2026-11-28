@@ -9,6 +9,8 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 - ADR 0003 – PostgreSQL também no desenvolvimento local e passo a passo em `docs/ambiente.md` (pgAdmin 4 ou psql: usuário e banco `barbearia`, `DATABASE_URL`, `migrate`, problemas comuns) (#60).
 
 - RF05: em `/agendar/?servico=`, o cliente escolhe a data e vê os horários livres do barbeiro, de 15 em 15 minutos. Um início só aparece se o serviço inteiro cabe no horário de funcionamento do dia, não se sobrepõe a agendamento pendente ou confirmado, não cruza bloqueio e ainda não passou; dia fechado mostra "Barbearia fechada neste dia". Regras em `agendamentos/services.py` (`horarios_livres`). Novas tabelas `agendamento` e `bloqueio_horario` (CheckConstraint `fim > inicio`), com bloqueios lançados pelo admin até o RF10 (#5).
+- RF06: o cliente toca no horário livre e o agendamento é gravado como pendente, com `fim = início + duração` e o preço do serviço congelado. A conferência e a gravação ficam numa transação que trava a linha do barbeiro (`SELECT ... FOR UPDATE`): duas reservas simultâneas do mesmo horário resultam em uma gravada e outra recusada com "Horário não está mais disponível". O barbeiro vem sempre do serviço; serviço ou barbeiro inativo, passado e horário fora da grade são recusados; só clientes agendam. Nova tela `/meus-agendamentos/` com os próximos agendamentos (#6).
+- Teste de concorrência real (duas threads no PostgreSQL), que falha sem a trava; e o teste completo do critério 4 do RF18 (fechar o dia não cancela agendamentos).
 - Testes: tela de edição de serviço (GET) e healthcheck respondendo 503 quando o banco cai (#35).
 
 ### Alterado

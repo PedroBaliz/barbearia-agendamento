@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus agendamentos · BarberBook{% endblock %}
+
+{% block conteudo %}
+<h1 class="h3 fw-bold mb-3">Meus agendamentos</h1>
+
+{% for agendamento in agendamentos %}
+<article class="bb-cartao p-3 mb-2" data-agendamento="{{ agendamento.pk }}">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2 class="h6 mb-1">{{ agendamento.servico.nome }}</h2>
+      <p class="text-secondary small mb-0">
+        {{ agendamento.inicio|date:"D, d/m" }} às {{ agendamento.inicio|date:"H:i" }} · com {{ agendamento.barbeiro.usuario.nome }}
+      </p>
+    </div>
+    <span class="badge {% if agendamento.status == 'confirmado' %}text-bg-success{% elif agendamento.status == 'pendente' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ agendamento.get_status_display }}</span>
+  </div>
+  <p class="text-bb small fw-semibold mt-2 mb-0">R$ {{ agendamento.preco }}</p>
+</article>
+{% empty %}
+<div class="bb-cartao p-4 mb-3">
+  <p class="text-secondary mb-0">Você não tem agendamentos marcados.</p>
+</div>
+{% endfor %}
+
+<a class="btn btn-bb w-100 py-2 mt-3 mb-2" href="{% url 'lista_servicos' %}">Agendar outro serviço</a>
+<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'home' %}">Voltar ao início</a>
+{% endblock %}
