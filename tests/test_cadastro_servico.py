@@ -88,6 +88,14 @@ def test_editar_servico(logado, barbeiro):
     assert servico.barbeiro == barbeiro
 
 
+def test_tela_de_edicao_vem_preenchida(logado, barbeiro):
+    servico = Servico.objects.create(barbeiro=barbeiro, nome="Barba", preco=30, duracao_min=20)
+    resposta = logado.get(reverse("editar_servico", args=[servico.pk]))
+    assert resposta.status_code == 200
+    assert resposta.context["form"].instance == servico
+    assert 'value="Barba"' in resposta.content.decode()
+
+
 def test_desativar_e_reativar(logado, barbeiro):
     """Critério 3: serviço desativado some da lista dos clientes, mas continua existindo (histórico)."""
     servico = Servico.objects.create(barbeiro=barbeiro, nome="Barba", preco=30, duracao_min=20)

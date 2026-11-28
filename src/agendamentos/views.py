@@ -1,28 +1,49 @@
+from datetime import date
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from contas.views import admin_requerido
 from servicos.models import Servico
 
 from .forms import DiaFuncionamentoForm
 from .models import HorarioFuncionamento
+from .services import horarios_livres
+
+
+def _data_escolhida(texto, hoje):
+    """Data do parâmetro `data` (AAAA-MM-DD). Vazia ou inválida vira hoje."""
+    try:
+        return date.fromisoformat(texto) if texto else hoje
+    except ValueError:
+        return hoje
 
 
 @login_required
 def agendar(request):
-    """Início do agendamento com o serviço já escolhido (RF13).
+    """RF05: escolha de data e grade de horários livres para o serviço escolhido na vitrine (RF13).
 
-    A escolha de data e horário entra com o RF05/RF06. Quem não está logado vai para o login
-    e volta para cá depois de entrar, com o serviço preservado no `next`.
+    Quem não está logado vai para o login e volta para cá, com serviço e data preservados no `next`.
     """
     try:
         servico = Servico.objects.disponiveis().select_related("barbeiro__usuario").get(pk=request.GET.get("servico"))
     except (Servico.DoesNotExist, ValueError, TypeError) as erro:
         raise Http404("Serviço indisponível.") from erro
-    return render(request, "agendamentos/agendar.html", {"servico": servico})
+
+    hoje = timezone.localdate()
+    data = _data_escolhida(request.GET.get("data"), hoje)
+    contexto = {"servico": servico, "data": data, "hoje": hoje}
+    if data < hoje:
+        contexto["data_passada"] = True
+    else:
+        livres = horarios_livres(servico.barbeiro, servico, data)
+        contexto["fechado"] = livres is None
+        contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
+    return render(request, "agendamentos/agendar.html", contexto)
 
 
 @admin_requerido

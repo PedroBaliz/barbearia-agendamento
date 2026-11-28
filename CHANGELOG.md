@@ -8,9 +8,16 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 - ADR 0003 – PostgreSQL também no desenvolvimento local e passo a passo em `docs/ambiente.md` (pgAdmin 4 ou psql: usuário e banco `barbearia`, `DATABASE_URL`, `migrate`, problemas comuns) (#60).
 
+- RF05: em `/agendar/?servico=`, o cliente escolhe a data e vê os horários livres do barbeiro, de 15 em 15 minutos. Um início só aparece se o serviço inteiro cabe no horário de funcionamento do dia, não se sobrepõe a agendamento pendente ou confirmado, não cruza bloqueio e ainda não passou; dia fechado mostra "Barbearia fechada neste dia". Regras em `agendamentos/services.py` (`horarios_livres`). Novas tabelas `agendamento` e `bloqueio_horario` (CheckConstraint `fim > inicio`), com bloqueios lançados pelo admin até o RF10 (#5).
+- Testes: tela de edição de serviço (GET) e healthcheck respondendo 503 quando o banco cai (#35).
+
 ### Alterado
 
 - Ambiente local passa a usar PostgreSQL, como o CI e a produção. Motivo: o RF06 vai impedir reservas simultâneas do mesmo horário com trava de linha (`select_for_update`), que o SQLite ignora; com SQLite, um teste de concorrência passaria mesmo com a proteção errada. O SQLite continua disponível com `DATABASE_URL` vazia. Verificado em 26/11: 22 migrations e 114 testes passando no PostgreSQL 18 local (#60).
+
+### Removido
+
+- Checagem redundante de especialidade só com espaços no cadastro de barbeiro: o Django já remove os espaços e acusa "obrigatório" antes (código morto apontado na #35).
 
 ## [0.4.0] – 2026-11-26 · Serviços e horário
 
