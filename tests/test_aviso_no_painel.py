@@ -11,7 +11,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from agendamentos.models import Agendamento, HorarioFuncionamento
-from agendamentos.services import agendar_pelo_barbeiro, cancelar_agendamento, criar_agendamento, novos_agendamentos
+from agendamentos.services import (
+    agendar_pelo_barbeiro,
+    avisos_do_barbeiro,
+    cancelar_pelo_barbeiro,
+    criar_agendamento,
+)
 from contas.models import Barbeiro, Usuario
 from servicos.models import Servico
 
@@ -62,9 +67,9 @@ def test_aviso_de_novo_agendamento(logado, corte, ana):
 
     resposta = logado.get(PAINEL)
 
-    assert resposta.context["novos"] == [agendamento]
+    assert resposta.context["avisos"] == [agendamento]
     html = resposta.content.decode()
-    assert "Novos agendamentos (1)" in html
+    assert "Novidades (1)" in html
     assert "02/12 às 09:30" in html
     assert "Ana · Corte" in html
     assert 'href="?data=2030-12-02"' in html
@@ -78,7 +83,7 @@ def test_entendi_apaga_o_aviso_e_mantem_o_agendamento(logado, corte, ana):
 
     assert resposta.status_code == 302
     assert resposta.url == PAINEL
-    assert "Novos agendamentos" not in logado.get(PAINEL).content.decode()
+    assert "Novidades" not in logado.get(PAINEL).content.decode()
     agenda = logado.get(PAINEL, {"data": SEGUNDA.isoformat()})
     assert list(agenda.context["agendamentos"]) == [agendamento]
 
@@ -90,22 +95,25 @@ def test_entendi_so_apaga_o_que_estava_na_tela(logado, corte, ana):
 
     logado.post(VISTOS, {"agendamento": [visto.pk, "lixo"]})
 
-    assert list(novos_agendamentos(corte.barbeiro)) == [chegou_depois]
+    assert list(avisos_do_barbeiro(corte.barbeiro)) == [chegou_depois]
 
 
 def test_get_nao_apaga(logado, corte, ana):
     criar_agendamento(ana, corte.pk, em(9))
     assert logado.get(VISTOS).status_code == 302
-    assert novos_agendamentos(corte.barbeiro).count() == 1
+    assert avisos_do_barbeiro(corte.barbeiro).count() == 1
 
 
 @pytest.mark.parametrize("caso", ["pelo_barbeiro", "cancelado", "passou"])
 def test_sem_aviso(logado, corte, ana, caso):
-    """Critério 3: marcado pelo próprio barbeiro, cancelado ou já passado não gera aviso."""
+    """Critério 3: marcado ou cancelado pelo próprio barbeiro, ou já passado, não gera aviso.
+
+    (O cancelamento feito pelo cliente passou a avisar no RF20: ver test_barbeiro_cancela_e_avisos.py.)
+    """
     if caso == "pelo_barbeiro":
         agendar_pelo_barbeiro(corte.barbeiro, corte.pk, em(9), nome="Jorge")
     elif caso == "cancelado":
-        cancelar_agendamento(ana, criar_agendamento(ana, corte.pk, em(9)).pk)
+        cancelar_pelo_barbeiro(corte.barbeiro, criar_agendamento(ana, corte.pk, em(9)).pk)
     else:
         inicio = timezone.now() - timedelta(hours=2)
         Agendamento.objects.create(
@@ -117,7 +125,7 @@ def test_sem_aviso(logado, corte, ana, caso):
             preco=40,
         )
 
-    assert logado.get(PAINEL).context["novos"] == []
+    assert logado.get(PAINEL).context["avisos"] == []
 
 
 def test_so_vejo_e_apago_os_meus_avisos(logado, corte, ana):
@@ -126,13 +134,13 @@ def test_so_vejo_e_apago_os_meus_avisos(logado, corte, ana):
     barba = Servico.objects.create(barbeiro=caio, nome="Barba", preco=30, duracao_min=30)
     do_caio = criar_agendamento(ana, barba.pk, em(9))
 
-    assert logado.get(PAINEL).context["novos"] == []
+    assert logado.get(PAINEL).context["avisos"] == []
     logado.post(VISTOS, {"agendamento": [do_caio.pk]})
-    assert list(novos_agendamentos(caio)) == [do_caio]
+    assert list(avisos_do_barbeiro(caio)) == [do_caio]
 
 
 def test_cliente_nao_apaga_avisos(cliente_https, corte, ana):
     agendamento = criar_agendamento(ana, corte.pk, em(9))
     cliente_https.force_login(ana)
     assert cliente_https.post(VISTOS, {"agendamento": [agendamento.pk]}).status_code == 403
-    assert list(novos_agendamentos(corte.barbeiro)) == [agendamento]
+    assert list(avisos_do_barbeiro(corte.barbeiro)) == [agendamento]

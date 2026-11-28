@@ -21,6 +21,7 @@ from .services import (
     agendar_pelo_barbeiro,
     bloqueios_futuros,
     cancelar_agendamento,
+    cancelar_pelo_barbeiro,
     criar_agendamento,
     criar_bloqueio,
     horarios_livres,
@@ -179,8 +180,29 @@ def excluir_bloqueio(request, pk):
 
 
 @barbeiro_requerido
+def cancelar_como_barbeiro(request, pk):
+    """RF20: GET mostra a confirmação; POST cancela. Agendamento de outro barbeiro responde 404."""
+    agendamento = get_object_or_404(
+        Agendamento.objects.select_related("servico", "cliente"), pk=pk, barbeiro=request.user.barbeiro
+    )
+    voltar = f"{reverse('painel_barbeiro')}?data={timezone.localtime(agendamento.inicio).date().isoformat()}"
+    if request.method == "POST":
+        try:
+            cancelar_pelo_barbeiro(request.user.barbeiro, agendamento.pk)
+        except NaoCancelavel as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, f"Agendamento de {agendamento.nome_do_cliente} cancelado. O horário ficou livre.")
+        return redirect(voltar)
+    if not agendamento.pode_cancelar():
+        messages.error(request, NaoCancelavel.mensagem)
+        return redirect(voltar)
+    return render(request, "agendamentos/cancelar_como_barbeiro.html", {"agendamento": agendamento, "voltar": voltar})
+
+
+@barbeiro_requerido
 def avisos_vistos(request):
-    """RF15: o botão "Entendi" do painel apaga os avisos de novos agendamentos que estavam na tela."""
+    """RF15/RF20: o botão "Entendi" do painel apaga os avisos (novos e cancelados) que estavam na tela."""
     if request.method == "POST":
         ids = [int(i) for i in request.POST.getlist("agendamento") if i.isdigit()]
         marcar_como_vistos(request.user.barbeiro, ids)
