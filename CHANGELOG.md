@@ -2,7 +2,9 @@
 
 Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado] – rumo à 0.5.0 · Agendamento
+## [0.5.0] – 2026-11-28 · Agendamento
+
+O coração do sistema: o cliente vê os horários livres, agenda sem conflito e cancela; o barbeiro vê a agenda do dia. Fecha as issues #5, #6, #7, #9 e #60. Com esta versão, **os 11 Must estão prontos** e o Marco IT2 (#37) está cumprido, 5 dias antes de 03/12.
 
 ### Adicionado
 
@@ -13,6 +15,7 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 - RF07: em "Meus agendamentos", o botão Cancelar aparece só em agendamento pendente ou confirmado que ainda não começou; uma tela pede a confirmação e o cancelamento libera o horário na hora. Agendamento de outro cliente responde 404, mesmo trocando o ID na URL. A lista passa a mostrar também o que está em andamento (sem o botão) (#7).
 - RF09: o painel do barbeiro mostra a agenda do dia em ordem de horário, com cliente, serviço, status e contagem; setas para o dia anterior e o próximo, e "Voltar para hoje". Cancelados e recusados não aparecem, e cada barbeiro vê só a própria agenda (`agenda_do_dia` em `agendamentos/services.py`) (#9).
 - Teste de concorrência real (duas threads no PostgreSQL), que falha sem a trava; e o teste completo do critério 4 do RF18 (fechar o dia não cancela agendamentos).
+- Testes de aceitação `test_listar_horarios.py`, `test_criar_agendamento.py`, `test_cancelar_agendamento.py` e `test_agenda_barbeiro.py`: 186 testes no total, cobertura de ~99%.
 - Testes: tela de edição de serviço (GET) e healthcheck respondendo 503 quando o banco cai (#35).
 
 ### Alterado
@@ -94,6 +97,7 @@ Primeira versão. Contém só documentação, sem código ainda. Resumo da fase:
 - Modelo de desenvolvimento: iterativo e incremental, Scrum enxuto + Kanban, Definição de Pronto.
 - Protótipo de interface (`docs/prototipo/`).
 
+[0.5.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.5.0
 [0.4.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.4.0
 [0.3.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.3.0
 [0.2.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.2.0
