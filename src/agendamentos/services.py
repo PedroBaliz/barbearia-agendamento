@@ -88,3 +88,25 @@ def criar_agendamento(cliente, servico_id, inicio):
             preco=servico.preco,
             status=Agendamento.Status.PENDENTE,
         )
+
+
+class NaoCancelavel(Exception):
+    """O agendamento já começou, terminou, foi recusado ou já estava cancelado."""
+
+    mensagem = "Este agendamento não pode mais ser cancelado."
+
+
+def cancelar_agendamento(cliente, agendamento_id):
+    """RF07: o próprio cliente cancela um agendamento pendente ou confirmado que ainda não começou.
+
+    Devolve o agendamento cancelado; o horário volta a ficar livre porque cancelado não ocupa a
+    agenda (regra 1). Agendamento de outro cliente não é encontrado (Agendamento.DoesNotExist), sem
+    revelar que existe.
+    """
+    with transaction.atomic():
+        agendamento = Agendamento.objects.select_for_update().get(pk=agendamento_id, cliente=cliente)
+        if not agendamento.pode_cancelar():
+            raise NaoCancelavel(NaoCancelavel.mensagem)
+        agendamento.status = Agendamento.Status.CANCELADO
+        agendamento.save(update_fields=["status", "atualizado_em"])
+        return agendamento

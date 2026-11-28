@@ -16,7 +16,12 @@
     </div>
     <span class="badge {% if agendamento.status == 'confirmado' %}text-bg-success{% elif agendamento.status == 'pendente' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ agendamento.get_status_display }}</span>
   </div>
-  <p class="text-bb small fw-semibold mt-2 mb-0">R$ {{ agendamento.preco }}</p>
+  <div class="d-flex justify-content-between align-items-center mt-2">
+    <span class="text-bb small fw-semibold">R$ {{ agendamento.preco }}</span>
+    {% if agendamento.cancelavel %}
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'cancelar_agendamento' agendamento.pk %}">Cancelar</a>
+    {% endif %}
+  </div>
 </article>
 {% empty %}
 <div class="bb-cartao p-4 mb-3">
