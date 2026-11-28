@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from functools import wraps
 
 from django.contrib.auth import login
@@ -82,5 +83,22 @@ def admin_requerido(view):
 
 @barbeiro_requerido
 def painel_barbeiro(request):
-    """RF03: painel do barbeiro. A agenda do dia em si entra com o RF09."""
-    return render(request, "contas/painel_barbeiro.html", {"hoje": timezone.localdate()})
+    """RF03 e RF09: painel do barbeiro com a agenda do dia, navegando para o dia anterior e o próximo.
+
+    Sempre a agenda do próprio barbeiro logado: não há parâmetro para escolher outro.
+    """
+    from agendamentos.services import agenda_do_dia  # import local: agendamentos depende de contas
+
+    hoje = timezone.localdate()
+    try:
+        dia = date.fromisoformat(request.GET["data"])
+    except (KeyError, ValueError):
+        dia = hoje
+    contexto = {
+        "hoje": hoje,
+        "dia": dia,
+        "anterior": dia - timedelta(days=1),
+        "proximo": dia + timedelta(days=1),
+        "agendamentos": agenda_do_dia(request.user.barbeiro, dia),
+    }
+    return render(request, "contas/painel_barbeiro.html", contexto)

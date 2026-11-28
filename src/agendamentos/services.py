@@ -110,3 +110,16 @@ def cancelar_agendamento(cliente, agendamento_id):
         agendamento.status = Agendamento.Status.CANCELADO
         agendamento.save(update_fields=["status", "atualizado_em"])
         return agendamento
+
+
+def agenda_do_dia(barbeiro, data):
+    """RF09: agendamentos do barbeiro na data, em ordem de horário, sem cancelados nem recusados."""
+    inicio_do_dia = _aware(data, datetime.min.time())
+    return (
+        Agendamento.objects.filter(
+            barbeiro=barbeiro, inicio__gte=inicio_do_dia, inicio__lt=inicio_do_dia + timedelta(days=1)
+        )
+        .exclude(status__in=[Agendamento.Status.CANCELADO, Agendamento.Status.RECUSADO])
+        .select_related("cliente", "servico")
+        .order_by("inicio")
+    )
