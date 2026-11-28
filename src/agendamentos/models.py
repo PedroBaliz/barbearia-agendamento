@@ -124,8 +124,7 @@ class Agendamento(models.Model):
 class BloqueioHorario(models.Model):
     """Tabela `bloqueio_horario`: intervalo em que o barbeiro não atende.
 
-    O RF05 já respeita os bloqueios; a tela para o barbeiro cadastrá-los é o RF10.
-    Até lá, eles podem ser lançados pelo Django Admin.
+    O RF05 respeita os bloqueios; o barbeiro os cadastra em "Minhas indisponibilidades" (RF10).
     """
 
     barbeiro = models.ForeignKey(Barbeiro, on_delete=models.CASCADE, related_name="bloqueios")

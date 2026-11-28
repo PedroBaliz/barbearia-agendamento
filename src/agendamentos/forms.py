@@ -61,3 +61,32 @@ class ClienteDoBarbeiroForm(forms.Form):
         elif "email" not in self.errors and not (dados.get("nome") or "").strip():
             self.add_error("nome", "Informe o nome do cliente ou o e-mail da conta dele.")
         return dados
+
+
+def _campo_data_hora(rotulo):
+    return forms.DateTimeField(
+        label=rotulo,
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        error_messages={"invalid": "Informe data e hora, como 02/12/2030 09:00."},
+    )
+
+
+class BloqueioForm(forms.Form):
+    """RF10: período em que o barbeiro não vai atender."""
+
+    inicio = _campo_data_hora("Início")
+    fim = _campo_data_hora("Fim")
+    motivo = forms.CharField(label="Motivo (opcional)", max_length=200, required=False)
+
+    def clean(self):
+        from django.utils import timezone
+
+        dados = super().clean()
+        inicio, fim = dados.get("inicio"), dados.get("fim")
+        if inicio and fim:
+            if fim <= inicio:
+                self.add_error("fim", "O fim precisa ser depois do início.")
+            elif fim <= timezone.now():
+                self.add_error("fim", "Esse período já passou.")
+        return dados

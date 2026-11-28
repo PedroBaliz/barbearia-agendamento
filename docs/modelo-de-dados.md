@@ -170,7 +170,7 @@ O registro central do sistema.
 
 1. **Sem conflito de horário:** um barbeiro não pode ter dois agendamentos `pendente` ou `confirmado` que se sobreponham (`novo.inicio < existente.fim` **e** `novo.fim > existente.inicio`).
 2. **Dentro do funcionamento:** o intervalo `inicio–fim` precisa caber inteiro no `horario_funcionamento` do dia da semana, e o dia precisa estar `aberto` (RF05 depende de RF18).
-3. **Fora de bloqueios:** o intervalo não pode cruzar nenhum `bloqueio_horario` do barbeiro (RF10).
+3. **Fora de bloqueios:** o intervalo não pode cruzar nenhum `bloqueio_horario` do barbeiro (RF10). No sentido inverso, o barbeiro não consegue bloquear um período que cruza agendamento ativo; bloqueio e agendamento travam a mesma linha do barbeiro, então nunca ficam os dois no mesmo horário.
 4. **Serviço coerente:** `servico.barbeiro_id` precisa ser igual a `agendamento.barbeiro_id`, e serviço e barbeiro precisam estar ativos.
 5. **Cancelamento:** só o próprio cliente cancela, e só agendamentos `pendente` ou `confirmado` que ainda não começaram (RF07).
 6. **Sem etapa de confirmação:** todo agendamento nasce `confirmado`. O barbeiro é avisado no painel (RF15) e controla a agenda com bloqueios (RF10). *Revisado em 28/11: o RF11 (confirmar/recusar) saiu do escopo.*

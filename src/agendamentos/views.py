@@ -12,16 +12,20 @@ from django.utils import timezone
 from contas.views import admin_requerido, barbeiro_requerido
 from servicos.models import Servico
 
-from .forms import ClienteDoBarbeiroForm, DiaFuncionamentoForm
-from .models import Agendamento, HorarioFuncionamento
+from .forms import BloqueioForm, ClienteDoBarbeiroForm, DiaFuncionamentoForm
+from .models import Agendamento, BloqueioHorario, HorarioFuncionamento
 from .services import (
+    ConflitoComAgendamento,
     HorarioIndisponivel,
     NaoCancelavel,
     agendar_pelo_barbeiro,
+    bloqueios_futuros,
     cancelar_agendamento,
     criar_agendamento,
+    criar_bloqueio,
     horarios_livres,
     marcar_como_vistos,
+    remover_bloqueio,
 )
 
 
@@ -139,6 +143,39 @@ def agendar_para_cliente(request):
         contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
         contexto["escolhido"] = timezone.localtime(inicio) if inicio else None
     return render(request, "agendamentos/agendar_para_cliente.html", contexto)
+
+
+@barbeiro_requerido
+def bloqueios(request):
+    """RF10: o barbeiro lista os bloqueios futuros e cadastra um novo período sem atendimento."""
+    barbeiro = request.user.barbeiro
+    form = BloqueioForm(request.POST or None)
+    conflitos = []
+    if request.method == "POST" and form.is_valid():
+        dados = form.cleaned_data
+        try:
+            criar_bloqueio(barbeiro, dados["inicio"], dados["fim"], dados["motivo"])
+        except ConflitoComAgendamento as erro:
+            conflitos = erro.agendamentos
+            form.add_error(None, str(erro))
+        else:
+            inicio, fim = timezone.localtime(dados["inicio"]), timezone.localtime(dados["fim"])
+            messages.success(request, f"Bloqueado: {inicio:%d/%m %H:%M} até {fim:%d/%m %H:%M}.")
+            return redirect("bloqueios")
+    contexto = {"form": form, "conflitos": conflitos, "bloqueios": bloqueios_futuros(barbeiro)}
+    return render(request, "agendamentos/bloqueios.html", contexto)
+
+
+@barbeiro_requerido
+def excluir_bloqueio(request, pk):
+    """RF10: remove um bloqueio futuro do próprio barbeiro (POST). De outro barbeiro responde 404."""
+    if request.method == "POST":
+        try:
+            remover_bloqueio(request.user.barbeiro, pk)
+        except BloqueioHorario.DoesNotExist as erro:
+            raise Http404("Bloqueio não encontrado.") from erro
+        messages.success(request, "Bloqueio removido. Os horários voltaram a ficar livres.")
+    return redirect("bloqueios")
 
 
 @barbeiro_requerido

@@ -168,3 +168,43 @@ def marcar_como_vistos(barbeiro, ids):
     return Agendamento.objects.filter(barbeiro=barbeiro, pk__in=ids, visto_pelo_barbeiro=False).update(
         visto_pelo_barbeiro=True
     )
+
+
+class ConflitoComAgendamento(Exception):
+    """O período do bloqueio cruza agendamentos ativos do barbeiro (RF10)."""
+
+    def __init__(self, agendamentos):
+        self.agendamentos = agendamentos
+        super().__init__("Você tem agendamento neste período. Escolha outro período.")
+
+
+def criar_bloqueio(barbeiro, inicio, fim, motivo=""):
+    """RF10: o barbeiro bloqueia um período; os horários somem da grade dos clientes (RF05).
+
+    Não deixa bloquear por cima de agendamento ativo: o cliente já tem o horário confirmado.
+    Trava a mesma linha do barbeiro que `_reservar`, então um cliente não consegue agendar no
+    período enquanto o bloqueio está sendo gravado (e vice-versa).
+    """
+    with transaction.atomic():
+        Barbeiro.objects.select_for_update().get(pk=barbeiro.pk)
+        conflitos = list(
+            Agendamento.objects.filter(
+                barbeiro=barbeiro, status__in=Agendamento.ATIVOS, inicio__lt=fim, fim__gt=inicio
+            ).select_related("cliente", "servico")
+        )
+        if conflitos:
+            raise ConflitoComAgendamento(conflitos)
+        return BloqueioHorario.objects.create(barbeiro=barbeiro, inicio=inicio, fim=fim, motivo=motivo.strip())
+
+
+def bloqueios_futuros(barbeiro, agora=None):
+    """RF10: bloqueios do barbeiro que ainda não terminaram, em ordem."""
+    return BloqueioHorario.objects.filter(barbeiro=barbeiro, fim__gt=agora or timezone.now()).order_by("inicio")
+
+
+def remover_bloqueio(barbeiro, bloqueio_id):
+    """RF10: remove um bloqueio futuro do próprio barbeiro; os horários voltam a ficar livres.
+
+    Bloqueio de outro barbeiro, ou que já terminou, não é encontrado (BloqueioHorario.DoesNotExist).
+    """
+    bloqueios_futuros(barbeiro).get(pk=bloqueio_id).delete()

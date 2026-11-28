@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block titulo %}Minhas indisponibilidades · BarberBook{% endblock %}
+
+{% block conteudo %}
+<h1 class="h3 fw-bold mb-1">Minhas indisponibilidades</h1>
+<p class="text-secondary mb-3">Folga, almoço, compromisso: os clientes não veem esses horários para agendar.</p>
+
+<form method="post" class="bb-cartao p-4 mb-3" novalidate>
+  {% csrf_token %}
+  <h2 class="h6 mb-3">Novo bloqueio</h2>
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger py-2" role="alert" data-conflito>
+    <p class="mb-1">{{ form.non_field_errors|join:" " }}</p>
+    {% if conflitos %}
+    <ul class="small mb-0">
+      {% for agendamento in conflitos %}
+      <li>{{ agendamento.inicio|date:"d/m H:i" }}–{{ agendamento.fim|date:"H:i" }} · {{ agendamento.nome_do_cliente }} · {{ agendamento.servico.nome }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% for campo in form %}
+  {% include "partials/campo.html" %}
+  {% endfor %}
+  <button type="submit" class="btn btn-bb w-100 py-2">Bloquear</button>
+</form>
+
+<section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-bloqueios">
+  <h2 class="h6 mb-3" id="titulo-bloqueios">Próximos bloqueios</h2>
+  {% if bloqueios %}
+  <ul class="list-unstyled mb-0">
+    {% for bloqueio in bloqueios %}
+    <li class="border-top border-secondary-subtle py-2 d-flex justify-content-between align-items-center" data-bloqueio="{{ bloqueio.pk }}">
+      <div>
+        <span class="fw-semibold">{{ bloqueio.inicio|date:"d/m H:i" }} até {% if bloqueio.inicio|date:"Ymd" == bloqueio.fim|date:"Ymd" %}{{ bloqueio.fim|date:"H:i" }}{% else %}{{ bloqueio.fim|date:"d/m H:i" }}{% endif %}</span>
+        {% if bloqueio.motivo %}<p class="small text-secondary mb-0">{{ bloqueio.motivo }}</p>{% endif %}
+      </div>
+      <form method="post" action="{% url 'excluir_bloqueio' bloqueio.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Remover</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-secondary mb-0">Nenhum bloqueio futuro.</p>
+  {% endif %}
+</section>
+
+<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'painel_barbeiro' %}">Voltar para o painel</a>
+{% endblock %}

@@ -61,6 +61,7 @@
 </section>
 
 <a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">Agendar para um cliente</a>
+<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'bloqueios' %}">Minhas indisponibilidades</a>
 <a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'meus_servicos' %}">Meus serviços</a>
 <a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'minha_conta' %}">Minha conta</a>
 <form method="post" action="{% url 'sair' %}">
