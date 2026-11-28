@@ -6,6 +6,25 @@
 <h1 class="h3 fw-bold mb-0">Olá, {{ user.nome }}</h1>
 <p class="text-bb mb-4">{{ user.barbeiro.especialidade }}</p>
 
+{% if novos %}
+<section class="bb-cartao p-4 mb-3 border border-warning" aria-labelledby="titulo-novos" data-novos>
+  <h2 class="h6 mb-2" id="titulo-novos">Novos agendamentos ({{ novos|length }})</h2>
+  <ul class="list-unstyled mb-3">
+    {% for novo in novos %}
+    <li class="small py-1" data-novo="{{ novo.pk }}">
+      <a class="text-reset" href="?data={{ novo.inicio|date:'Y-m-d' }}">{{ novo.inicio|date:"d/m" }} às {{ novo.inicio|date:"H:i" }}</a>
+      · {{ novo.nome_do_cliente }} · {{ novo.servico.nome }}
+    </li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="{% url 'avisos_vistos' %}">
+    {% csrf_token %}
+    {% for novo in novos %}<input type="hidden" name="agendamento" value="{{ novo.pk }}">{% endfor %}
+    <button type="submit" class="btn btn-outline-warning btn-sm">Entendi</button>
+  </form>
+</section>
+{% endif %}
+
 <section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-agenda">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <a class="btn btn-outline-secondary btn-sm" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹</a>
@@ -42,6 +61,7 @@
 </section>
 
 <a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">Agendar para um cliente</a>
+<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'bloqueios' %}">Minhas indisponibilidades</a>
 <a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'meus_servicos' %}">Meus serviços</a>
 <a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'minha_conta' %}">Minha conta</a>
 <form method="post" action="{% url 'sair' %}">

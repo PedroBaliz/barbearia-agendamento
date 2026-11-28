@@ -72,7 +72,7 @@ def enviar(cliente_web, servico, inicio, **cliente):
 
 @pytest.mark.django_db
 def test_barbeiro_agenda_para_cliente(logado, semana, corte, ana):
-    """Critério 1: cliente com conta, pelo e-mail: nasce confirmado e aparece para ele."""
+    """Critério 1: cliente com conta, pelo e-mail: nasce confirmado, sem aviso no painel, e aparece para ele."""
     resposta = enviar(logado, corte, em(9, 30), email="ANA@exemplo.com")
 
     assert resposta.status_code == 302
@@ -83,7 +83,7 @@ def test_barbeiro_agenda_para_cliente(logado, semana, corte, ana):
     assert agendamento.status == Agendamento.Status.CONFIRMADO
     assert agendamento.fim == em(10)
     assert agendamento.preco == Decimal("40.00")
-    assert mensagens(resposta) == ["Agendado e confirmado: Corte para Ana em 02/12 às 09:30."]
+    assert mensagens(resposta) == ["Agendado: Corte para Ana em 02/12 às 09:30."]
 
     logado.force_login(ana)
     assert list(logado.get(reverse("meus_agendamentos")).context["agendamentos"]) == [agendamento]
@@ -189,7 +189,7 @@ def test_tela_mostra_a_grade(logado, semana, corte):
     resposta = logado.get(TELA, {"servico": corte.pk, "data": SEGUNDA.isoformat()})
     horarios = [h.strftime("%H:%M") for h in resposta.context["horarios"]]
     assert horarios == ["09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30"]
-    assert "Agendar e confirmar" in resposta.content.decode()
+    assert "Agendar</button>" in resposta.content.decode()
 
 
 @pytest.mark.django_db

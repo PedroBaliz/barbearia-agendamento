@@ -83,7 +83,11 @@ class Agendamento(models.Model):
     servico = models.ForeignKey(Servico, on_delete=models.PROTECT, related_name="agendamentos")
     inicio = models.DateTimeField("início")
     fim = models.DateTimeField()
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDENTE)
+    # Desde 28/11 todo agendamento nasce confirmado (o RF11 saiu do escopo). `pendente` fica só para
+    # o histórico; os pendentes antigos viraram confirmados na migration 0004.
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMADO)
+    # RF15: o barbeiro vê no painel os agendamentos novos que ainda não viu.
+    visto_pelo_barbeiro = models.BooleanField(default=False)
     preco = models.DecimalField("preço (R$)", max_digits=8, decimal_places=2)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
@@ -113,15 +117,14 @@ class Agendamento(models.Model):
         return self.cliente.nome if self.cliente_id else self.cliente_nome
 
     def pode_cancelar(self, agora=None):
-        """RF07 (regra 5): só pendente ou confirmado que ainda não começou."""
+        """RF07 (regra 5): só agendamento ativo que ainda não começou."""
         return self.status in self.ATIVOS and self.inicio > (agora or timezone.now())
 
 
 class BloqueioHorario(models.Model):
     """Tabela `bloqueio_horario`: intervalo em que o barbeiro não atende.
 
-    O RF05 já respeita os bloqueios; a tela para o barbeiro cadastrá-los é o RF10.
-    Até lá, eles podem ser lançados pelo Django Admin.
+    O RF05 respeita os bloqueios; o barbeiro os cadastra em "Minhas indisponibilidades" (RF10).
     """
 
     barbeiro = models.ForeignKey(Barbeiro, on_delete=models.CASCADE, related_name="bloqueios")

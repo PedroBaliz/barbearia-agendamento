@@ -77,7 +77,7 @@ def test_cancelar_agendamento(logado, agendamento, corte):
     assert confirmacao.status_code == 200
     assert "Sim, cancelar" in confirmacao.content.decode()
     agendamento.refresh_from_db()
-    assert agendamento.status == Agendamento.Status.PENDENTE  # abrir a confirmação não cancela
+    assert agendamento.status == Agendamento.Status.CONFIRMADO  # abrir a confirmação não cancela
 
     resposta = logado.post(url(agendamento))
 
@@ -99,7 +99,7 @@ def test_cancelar_confirmado(logado, agendamento):
 def test_horario_cancelado_pode_ser_reservado_de_novo(agendamento, corte, ana):
     cancelar_agendamento(ana, agendamento.pk)
     outro = Usuario.objects.create_user(email="caio@exemplo.com", password="x", nome="Caio")
-    assert criar_agendamento(outro, corte.pk, em(9, 30)).status == Agendamento.Status.PENDENTE
+    assert criar_agendamento(outro, corte.pk, em(9, 30)).status == Agendamento.Status.CONFIRMADO
 
 
 def test_lista_mostra_botao_so_quando_pode_cancelar(logado, agendamento, corte, ana):
@@ -152,7 +152,7 @@ def test_nao_cancela_agendamento_de_outro_cliente(cliente_https, agendamento):
     assert cliente_https.get(url(agendamento)).status_code == 404
     assert cliente_https.post(url(agendamento)).status_code == 404
     agendamento.refresh_from_db()
-    assert agendamento.status == Agendamento.Status.PENDENTE
+    assert agendamento.status == Agendamento.Status.CONFIRMADO
 
 
 def test_servico_tambem_protege_o_dono(agendamento):
@@ -172,7 +172,7 @@ def test_sem_login_vai_para_o_login(cliente_https, agendamento):
     assert resposta.status_code == 302
     assert resposta.url.startswith(reverse("entrar"))
     agendamento.refresh_from_db()
-    assert agendamento.status == Agendamento.Status.PENDENTE
+    assert agendamento.status == Agendamento.Status.CONFIRMADO
 
 
 def test_pode_cancelar_no_modelo(agendamento):
