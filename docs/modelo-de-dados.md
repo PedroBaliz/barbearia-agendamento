@@ -151,7 +151,9 @@ O registro central do sistema.
 | Campo | Tipo | Regras |
 |---|---|---|
 | id | inteiro | PK |
-| cliente_id | FK → usuario | obrigatório; o usuário precisa ter papel `cliente` |
+| cliente_id | FK → usuario | opcional; quando preenchido, o usuário precisa ter papel `cliente` |
+| cliente_nome | texto (120) | obrigatório quando não há `cliente_id`: cliente sem conta, agendado pelo barbeiro (RF19) |
+| cliente_telefone | texto (20) | opcional; contato do cliente sem conta (RF19) |
 | barbeiro_id | FK → barbeiro | obrigatório |
 | servico_id | FK → servico | obrigatório; o serviço precisa ser do mesmo barbeiro |
 | inicio | data/hora | obrigatório; no futuro |
@@ -161,7 +163,7 @@ O registro central do sistema.
 | criado_em | data/hora | automático |
 | atualizado_em | data/hora | automático |
 
-**RF:** RF05, RF06, RF07, RF08, RF09, RF11, RF14, RF15, RF16
+**RF:** RF05, RF06, RF07, RF08, RF09, RF11, RF14, RF15, RF16, RF19
 
 ## Regras de negócio que o modelo precisa garantir
 
@@ -171,6 +173,7 @@ O registro central do sistema.
 4. **Serviço coerente:** `servico.barbeiro_id` precisa ser igual a `agendamento.barbeiro_id`, e serviço e barbeiro precisam estar ativos.
 5. **Cancelamento:** só o próprio cliente cancela, e só agendamentos `pendente` ou `confirmado` que ainda não começaram (RF07).
 6. **Confirmação:** só o barbeiro do agendamento muda `pendente` para `confirmado` ou `recusado` (RF11).
+7. **Cliente identificado:** todo agendamento tem um cliente com conta **ou** o nome do cliente (constraint `agendamento_com_cliente_ou_nome`). O agendamento feito pelo barbeiro (RF19) segue as regras 1 a 4 e já nasce `confirmado`.
 
 As regras 1 a 4 ficam numa função de serviço (`agendamentos/services.py`) chamada antes de salvar, e cada uma ganha um teste automatizado — elas são o núcleo da matriz de rastreabilidade (Ficha 3).
 
@@ -183,4 +186,5 @@ As regras 1 a 4 ficam numa função de serviço (`agendamentos/services.py`) cha
 | **`preco` copiado no agendamento** | Se o barbeiro mudar o preço do serviço, o histórico do cliente (RF08) continua mostrando o valor combinado. |
 | **Desativar em vez de apagar** (`ativo`) | Apagar um barbeiro ou serviço quebraria o histórico de agendamentos (RF08, RF16). |
 | **Sem tabela de notificações** | RF14/RF15 são *Could*: o e-mail é disparado na criação do agendamento, sem precisar guardar estado. |
+| **Cliente sem conta no próprio agendamento** (RF19) | Quem pede por WhatsApp muitas vezes nunca se cadastrou. Criar uma conta falsa exigiria um e-mail inventado; guardar nome e telefone no agendamento resolve sem tabela nova. |
 | **Papel no próprio usuário** | Três papéis fixos não justificam tabela de perfis; `barbeiro` existe à parte só porque tem dados próprios (especialidade). |

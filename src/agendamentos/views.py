@@ -9,12 +9,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from contas.views import admin_requerido
+from contas.views import admin_requerido, barbeiro_requerido
 from servicos.models import Servico
 
-from .forms import DiaFuncionamentoForm
+from .forms import ClienteDoBarbeiroForm, DiaFuncionamentoForm
 from .models import Agendamento, HorarioFuncionamento
-from .services import HorarioIndisponivel, NaoCancelavel, cancelar_agendamento, criar_agendamento, horarios_livres
+from .services import (
+    HorarioIndisponivel,
+    NaoCancelavel,
+    agendar_pelo_barbeiro,
+    cancelar_agendamento,
+    criar_agendamento,
+    horarios_livres,
+)
 
 
 def _data_escolhida(texto, hoje):
@@ -83,6 +90,54 @@ def _confirmar(request):
         f"em {quando:%d/%m} às {quando:%H:%M}. Aguarde a confirmação do barbeiro.",
     )
     return redirect("meus_agendamentos")
+
+
+@barbeiro_requerido
+def agendar_para_cliente(request):
+    """RF19: o barbeiro escolhe um serviço seu, a data e o horário, e diz para quem é.
+
+    GET mostra a grade (mesma do RF05); POST grava já confirmado e volta para a agenda daquele dia.
+    """
+    barbeiro = request.user.barbeiro
+    servicos = list(Servico.objects.disponiveis().filter(barbeiro=barbeiro).order_by("nome"))
+    dados = request.POST if request.method == "POST" else request.GET
+    servico = next((s for s in servicos if str(s.pk) == dados.get("servico")), servicos[0] if servicos else None)
+    hoje = timezone.localdate()
+    inicio = _inicio_escolhido(request.POST.get("inicio")) if request.method == "POST" else None
+    data = timezone.localtime(inicio).date() if inicio else _data_escolhida(dados.get("data"), hoje)
+    form = ClienteDoBarbeiroForm(request.POST or None)
+
+    if request.method == "POST" and servico is not None:
+        if inicio is None:
+            messages.error(request, "Escolha um horário.")
+        elif form.is_valid():
+            try:
+                agendamento = agendar_pelo_barbeiro(
+                    barbeiro,
+                    servico.pk,
+                    inicio,
+                    cliente=form.cleaned_data["cliente"],
+                    nome=form.cleaned_data["nome"],
+                    telefone=form.cleaned_data["telefone"],
+                )
+            except HorarioIndisponivel as erro:
+                messages.error(request, str(erro))
+            else:
+                quando = timezone.localtime(agendamento.inicio)
+                messages.success(
+                    request,
+                    f"Agendado e confirmado: {agendamento.servico.nome} para {agendamento.nome_do_cliente} "
+                    f"em {quando:%d/%m} às {quando:%H:%M}.",
+                )
+                return redirect(f"{reverse('painel_barbeiro')}?data={quando.date().isoformat()}")
+
+    contexto = {"servicos": servicos, "servico": servico, "data": data, "hoje": hoje, "form": form}
+    if servico is not None and data >= hoje:
+        livres = horarios_livres(barbeiro, servico, data)
+        contexto["fechado"] = livres is None
+        contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
+        contexto["escolhido"] = timezone.localtime(inicio) if inicio else None
+    return render(request, "agendamentos/agendar_para_cliente.html", contexto)
 
 
 @login_required

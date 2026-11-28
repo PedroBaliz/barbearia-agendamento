@@ -72,7 +72,13 @@ class Agendamento(models.Model):
     # Só estes ocupam a agenda do barbeiro (regra 1 do modelo de dados).
     ATIVOS = (Status.PENDENTE, Status.CONFIRMADO)
 
-    cliente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agendamentos")
+    # Cliente com conta. Fica vazio quando o barbeiro agenda para alguém sem conta (RF19): aí valem
+    # cliente_nome e cliente_telefone.
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agendamentos", null=True, blank=True
+    )
+    cliente_nome = models.CharField("nome do cliente", max_length=120, blank=True)
+    cliente_telefone = models.CharField("telefone do cliente", max_length=20, blank=True)
     barbeiro = models.ForeignKey(Barbeiro, on_delete=models.PROTECT, related_name="agendamentos")
     servico = models.ForeignKey(Servico, on_delete=models.PROTECT, related_name="agendamentos")
     inicio = models.DateTimeField("início")
@@ -92,10 +98,19 @@ class Agendamento(models.Model):
             models.CheckConstraint(
                 condition=models.Q(fim__gt=models.F("inicio")), name="agendamento_fim_depois_do_inicio"
             ),
+            models.CheckConstraint(
+                condition=models.Q(cliente__isnull=False) | ~models.Q(cliente_nome=""),
+                name="agendamento_com_cliente_ou_nome",
+            ),
         ]
 
     def __str__(self):
         return f"{self.servico.nome} com {self.barbeiro.usuario.nome} em {timezone.localtime(self.inicio):%d/%m %H:%M}"
+
+    @property
+    def nome_do_cliente(self):
+        """Nome da conta do cliente ou, sem conta (RF19), o nome informado pelo barbeiro."""
+        return self.cliente.nome if self.cliente_id else self.cliente_nome
 
     def pode_cancelar(self, agora=None):
         """RF07 (regra 5): só pendente ou confirmado que ainda não começou."""
