@@ -63,16 +63,16 @@ class HorarioIndisponivel(Exception):
     mensagem = "Horário não está mais disponível. Escolha outro."
 
 
-def criar_agendamento(cliente, servico_id, inicio):
-    """RF06: grava o agendamento como pendente, se o horário ainda estiver livre.
+def _reservar(servicos, servico_id, inicio, status, **cliente):
+    """Grava o agendamento se o horário ainda estiver livre; base do RF06 e do RF19.
 
     Contra duas reservas simultâneas do mesmo horário (regra 1), a transação trava a linha do
-    barbeiro com SELECT ... FOR UPDATE antes de conferir a agenda: o segundo cliente espera o
+    barbeiro com SELECT ... FOR UPDATE antes de conferir a agenda: quem chega depois espera o
     primeiro terminar e, ao conferir, já encontra o horário ocupado. O barbeiro vem sempre do
-    serviço, nunca do formulário (regra 4).
+    serviço, nunca do formulário (regra 4). `servicos` diz quais serviços quem agenda pode usar.
     """
     with transaction.atomic():
-        servico = Servico.objects.disponiveis().filter(pk=servico_id).first()
+        servico = servicos.filter(pk=servico_id).first()
         if servico is None:
             raise HorarioIndisponivel("Serviço indisponível.")
         barbeiro = Barbeiro.objects.select_for_update().get(pk=servico.barbeiro_id)
@@ -80,14 +80,35 @@ def criar_agendamento(cliente, servico_id, inicio):
         if inicio not in (horarios_livres(barbeiro, servico, data) or []):
             raise HorarioIndisponivel(HorarioIndisponivel.mensagem)
         return Agendamento.objects.create(
-            cliente=cliente,
             barbeiro=barbeiro,
             servico=servico,
             inicio=inicio,
             fim=inicio + timedelta(minutes=servico.duracao_min),
             preco=servico.preco,
-            status=Agendamento.Status.PENDENTE,
+            status=status,
+            **cliente,
         )
+
+
+def criar_agendamento(cliente, servico_id, inicio):
+    """RF06: o cliente agenda; nasce pendente e espera a confirmação do barbeiro (RF11)."""
+    return _reservar(Servico.objects.disponiveis(), servico_id, inicio, Agendamento.Status.PENDENTE, cliente=cliente)
+
+
+def agendar_pelo_barbeiro(barbeiro, servico_id, inicio, cliente=None, nome="", telefone=""):
+    """RF19: o barbeiro agenda para quem pediu por mensagem, com ou sem conta.
+
+    Mesmas regras e mesma trava do RF06, mas só nos serviços do próprio barbeiro, e já nasce
+    confirmado: quem confirmaria é quem está marcando. Sem conta, o nome é obrigatório.
+    """
+    if cliente is not None:
+        dados = {"cliente": cliente}
+    elif nome.strip():
+        dados = {"cliente_nome": nome.strip(), "cliente_telefone": telefone.strip()}
+    else:
+        raise ValueError("Informe a conta do cliente ou o nome dele.")
+    servicos = Servico.objects.disponiveis().filter(barbeiro=barbeiro)
+    return _reservar(servicos, servico_id, inicio, Agendamento.Status.CONFIRMADO, **dados)
 
 
 class NaoCancelavel(Exception):

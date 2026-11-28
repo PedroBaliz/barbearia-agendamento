@@ -24,7 +24,8 @@
       <div class="d-flex justify-content-between align-items-start">
         <div>
           <span class="fw-semibold">{{ agendamento.inicio|date:"H:i" }}–{{ agendamento.fim|date:"H:i" }}</span>
-          <p class="small mb-0">{{ agendamento.cliente.nome }} · {{ agendamento.servico.nome }}</p>
+          <p class="small mb-0">{{ agendamento.nome_do_cliente }} · {{ agendamento.servico.nome }}</p>
+          {% if agendamento.cliente_telefone %}<p class="small text-secondary mb-0">{{ agendamento.cliente_telefone }}</p>{% endif %}
         </div>
         <span class="badge {% if agendamento.status == 'confirmado' %}text-bg-success{% elif agendamento.status == 'pendente' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ agendamento.get_status_display }}</span>
       </div>
@@ -40,7 +41,8 @@
   {% endif %}
 </section>
 
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'meus_servicos' %}">Meus serviços</a>
+<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">Agendar para um cliente</a>
+<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'meus_servicos' %}">Meus serviços</a>
 <a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'minha_conta' %}">Minha conta</a>
 <form method="post" action="{% url 'sair' %}">
   {% csrf_token %}

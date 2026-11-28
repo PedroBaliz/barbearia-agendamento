@@ -35,3 +35,29 @@ class DiaFuncionamentoForm(forms.Form):
         if abertura and fechamento and fechamento <= abertura:
             self.add_error("fechamento", ERRO_FECHAMENTO)
         return dados
+
+
+class ClienteDoBarbeiroForm(forms.Form):
+    """RF19: para quem o barbeiro está agendando: a conta do cliente (pelo e-mail) ou só nome e telefone."""
+
+    email = forms.EmailField(
+        label="E-mail do cliente", required=False, help_text="Se o cliente tem conta. Senão, deixe em branco."
+    )
+    nome = forms.CharField(label="Nome do cliente", max_length=120, required=False)
+    telefone = forms.CharField(label="Telefone (opcional)", max_length=20, required=False)
+
+    def clean(self):
+        from contas.models import Usuario  # import local: contas não depende de agendamentos
+
+        dados = super().clean()
+        email = dados.get("email")
+        dados["cliente"] = None
+        if email:
+            dados["cliente"] = Usuario.objects.filter(
+                email__iexact=email, papel=Usuario.Papel.CLIENTE, is_active=True
+            ).first()
+            if dados["cliente"] is None:
+                self.add_error("email", "Nenhuma conta de cliente com este e-mail. Deixe em branco e use o nome.")
+        elif "email" not in self.errors and not (dados.get("nome") or "").strip():
+            self.add_error("nome", "Informe o nome do cliente ou o e-mail da conta dele.")
+        return dados
