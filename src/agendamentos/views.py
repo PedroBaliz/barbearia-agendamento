@@ -1,18 +1,20 @@
-from datetime import date
+from datetime import date, datetime
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from contas.views import admin_requerido
 from servicos.models import Servico
 
 from .forms import DiaFuncionamentoForm
-from .models import HorarioFuncionamento
-from .services import horarios_livres
+from .models import Agendamento, HorarioFuncionamento
+from .services import HorarioIndisponivel, criar_agendamento, horarios_livres
 
 
 def _data_escolhida(texto, hoje):
@@ -23,12 +25,24 @@ def _data_escolhida(texto, hoje):
         return hoje
 
 
+def _inicio_escolhido(texto):
+    """Início enviado pelo botão do horário (AAAA-MM-DDTHH:MM, hora local). Inválido vira None."""
+    try:
+        return timezone.make_aware(datetime.fromisoformat(texto), timezone.get_current_timezone())
+    except (TypeError, ValueError):
+        return None
+
+
 @login_required
 def agendar(request):
-    """RF05: escolha de data e grade de horários livres para o serviço escolhido na vitrine (RF13).
+    """RF05 e RF06: escolher a data, ver os horários livres e confirmar um deles.
 
     Quem não está logado vai para o login e volta para cá, com serviço e data preservados no `next`.
+    Só clientes confirmam; os outros perfis veem a grade, mas o POST responde 403.
     """
+    if request.method == "POST":
+        return _confirmar(request)
+
     try:
         servico = Servico.objects.disponiveis().select_related("barbeiro__usuario").get(pk=request.GET.get("servico"))
     except (Servico.DoesNotExist, ValueError, TypeError) as erro:
@@ -44,6 +58,42 @@ def agendar(request):
         contexto["fechado"] = livres is None
         contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
     return render(request, "agendamentos/agendar.html", contexto)
+
+
+def _confirmar(request):
+    """RF06: grava o agendamento do horário escolhido, ou volta para a grade com o motivo."""
+    if not request.user.eh_cliente:
+        raise PermissionDenied("Só clientes podem agendar.")
+    servico_id = request.POST.get("servico")
+    inicio = _inicio_escolhido(request.POST.get("inicio"))
+    if inicio is None:
+        messages.error(request, HorarioIndisponivel.mensagem)
+        return redirect(f"{reverse('agendar')}?servico={servico_id}")
+    try:
+        agendamento = criar_agendamento(request.user, servico_id, inicio)
+    except HorarioIndisponivel as erro:
+        messages.error(request, str(erro))
+        return redirect(
+            f"{reverse('agendar')}?servico={servico_id}&data={timezone.localtime(inicio).date().isoformat()}"
+        )
+    quando = timezone.localtime(agendamento.inicio)
+    messages.success(
+        request,
+        f"Agendado: {agendamento.servico.nome} com {agendamento.barbeiro.usuario.nome} "
+        f"em {quando:%d/%m} às {quando:%H:%M}. Aguarde a confirmação do barbeiro.",
+    )
+    return redirect("meus_agendamentos")
+
+
+@login_required
+def meus_agendamentos(request):
+    """Próximos agendamentos do cliente (base do RF07; o histórico completo é o RF08)."""
+    agendamentos = (
+        Agendamento.objects.filter(cliente=request.user, inicio__gte=timezone.now())
+        .select_related("servico", "barbeiro__usuario")
+        .order_by("inicio")
+    )
+    return render(request, "agendamentos/meus_agendamentos.html", {"agendamentos": agendamentos})
 
 
 @admin_requerido

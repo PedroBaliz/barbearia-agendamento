@@ -32,12 +32,26 @@
   {% elif fechado %}
   <p class="text-secondary mb-0">Barbearia fechada neste dia.</p>
   {% elif horarios %}
+  {% if user.eh_cliente %}
+  <form method="post" action="{% url 'agendar' %}">
+    {% csrf_token %}
+    <input type="hidden" name="servico" value="{{ servico.pk }}">
+    <div class="d-flex flex-wrap gap-2" data-horarios>
+      {% for horario in horarios %}
+      <button type="submit" name="inicio" value="{{ horario|date:'Y-m-d\TH:i' }}" class="btn btn-outline-light btn-sm"
+              data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</button>
+      {% endfor %}
+    </div>
+  </form>
+  <p class="text-secondary small mt-3 mb-0">Toque no horário para agendar. O barbeiro confirma em seguida.</p>
+  {% else %}
   <div class="d-flex flex-wrap gap-2" data-horarios>
     {% for horario in horarios %}
     <span class="btn btn-outline-light btn-sm disabled" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</span>
     {% endfor %}
   </div>
-  <p class="text-secondary small mt-3 mb-0">A confirmação do horário entra com o RF06.</p>
+  <p class="text-secondary small mt-3 mb-0">Só contas de cliente podem agendar.</p>
+  {% endif %}
   {% else %}
   <p class="text-secondary mb-0">Nenhum horário livre nesta data. Tente outro dia.</p>
   {% endif %}

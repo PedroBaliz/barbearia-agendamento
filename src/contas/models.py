@@ -69,6 +69,11 @@ class Usuario(AbstractUser):
         return perfil is not None and perfil.ativo
 
     @property
+    def eh_cliente(self):
+        """Só clientes agendam (modelo de dados: agendamento.cliente tem papel cliente)."""
+        return self.papel == self.Papel.CLIENTE
+
+    @property
     def eh_admin(self):
         """Admin da barbearia: papel admin ou superusuário (RF16–RF18)."""
         return self.is_active and (self.is_superuser or self.papel == self.Papel.ADMIN)

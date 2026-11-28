@@ -5,7 +5,11 @@ As views só chamam estas funções: a regra fica num lugar só e cada uma tem o
 
 from datetime import datetime, timedelta
 
+from django.db import transaction
 from django.utils import timezone
+
+from contas.models import Barbeiro
+from servicos.models import Servico
 
 from .models import Agendamento, BloqueioHorario, HorarioFuncionamento
 
@@ -51,3 +55,36 @@ def horarios_livres(barbeiro, servico, data, agora=None):
             livres.append(inicio)
         inicio += PASSO
     return livres
+
+
+class HorarioIndisponivel(Exception):
+    """O horário escolhido não pode mais ser agendado (ocupado, passou ou fora do funcionamento)."""
+
+    mensagem = "Horário não está mais disponível. Escolha outro."
+
+
+def criar_agendamento(cliente, servico_id, inicio):
+    """RF06: grava o agendamento como pendente, se o horário ainda estiver livre.
+
+    Contra duas reservas simultâneas do mesmo horário (regra 1), a transação trava a linha do
+    barbeiro com SELECT ... FOR UPDATE antes de conferir a agenda: o segundo cliente espera o
+    primeiro terminar e, ao conferir, já encontra o horário ocupado. O barbeiro vem sempre do
+    serviço, nunca do formulário (regra 4).
+    """
+    with transaction.atomic():
+        servico = Servico.objects.disponiveis().filter(pk=servico_id).first()
+        if servico is None:
+            raise HorarioIndisponivel("Serviço indisponível.")
+        barbeiro = Barbeiro.objects.select_for_update().get(pk=servico.barbeiro_id)
+        data = timezone.localtime(inicio).date()
+        if inicio not in (horarios_livres(barbeiro, servico, data) or []):
+            raise HorarioIndisponivel(HorarioIndisponivel.mensagem)
+        return Agendamento.objects.create(
+            cliente=cliente,
+            barbeiro=barbeiro,
+            servico=servico,
+            inicio=inicio,
+            fim=inicio + timedelta(minutes=servico.duracao_min),
+            preco=servico.preco,
+            status=Agendamento.Status.PENDENTE,
+        )
