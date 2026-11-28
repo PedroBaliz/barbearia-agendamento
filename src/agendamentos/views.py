@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
@@ -14,7 +14,7 @@ from servicos.models import Servico
 
 from .forms import DiaFuncionamentoForm
 from .models import Agendamento, HorarioFuncionamento
-from .services import HorarioIndisponivel, criar_agendamento, horarios_livres
+from .services import HorarioIndisponivel, NaoCancelavel, cancelar_agendamento, criar_agendamento, horarios_livres
 
 
 def _data_escolhida(texto, hoje):
@@ -87,13 +87,39 @@ def _confirmar(request):
 
 @login_required
 def meus_agendamentos(request):
-    """Próximos agendamentos do cliente (base do RF07; o histórico completo é o RF08)."""
-    agendamentos = (
-        Agendamento.objects.filter(cliente=request.user, inicio__gte=timezone.now())
+    """Agendamentos do cliente que ainda não terminaram, com o botão Cancelar (RF07).
+
+    O histórico completo, com os passados, é o RF08.
+    """
+    agora = timezone.now()
+    agendamentos = list(
+        Agendamento.objects.filter(cliente=request.user, fim__gt=agora)
         .select_related("servico", "barbeiro__usuario")
         .order_by("inicio")
     )
+    for agendamento in agendamentos:
+        agendamento.cancelavel = agendamento.pode_cancelar(agora)
     return render(request, "agendamentos/meus_agendamentos.html", {"agendamentos": agendamentos})
+
+
+@login_required
+def cancelar(request, pk):
+    """RF07: GET mostra a confirmação; POST cancela. Agendamento de outro cliente responde 404."""
+    agendamento = get_object_or_404(
+        Agendamento.objects.select_related("servico", "barbeiro__usuario"), pk=pk, cliente=request.user
+    )
+    if request.method == "POST":
+        try:
+            cancelar_agendamento(request.user, agendamento.pk)
+        except NaoCancelavel as erro:
+            messages.error(request, str(erro))
+        else:
+            messages.success(request, "Agendamento cancelado. O horário ficou livre para outros clientes.")
+        return redirect("meus_agendamentos")
+    if not agendamento.pode_cancelar():
+        messages.error(request, NaoCancelavel.mensagem)
+        return redirect("meus_agendamentos")
+    return render(request, "agendamentos/cancelar.html", {"agendamento": agendamento})
 
 
 @admin_requerido

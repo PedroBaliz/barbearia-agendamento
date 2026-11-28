@@ -97,6 +97,10 @@ class Agendamento(models.Model):
     def __str__(self):
         return f"{self.servico.nome} com {self.barbeiro.usuario.nome} em {timezone.localtime(self.inicio):%d/%m %H:%M}"
 
+    def pode_cancelar(self, agora=None):
+        """RF07 (regra 5): só pendente ou confirmado que ainda não começou."""
+        return self.status in self.ATIVOS and self.inicio > (agora or timezone.now())
+
 
 class BloqueioHorario(models.Model):
     """Tabela `bloqueio_horario`: intervalo em que o barbeiro não atende.
