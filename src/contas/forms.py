@@ -76,12 +76,6 @@ class CadastroBarbeiroForm(CadastroForm):
     )
     field_order = ["nome", "email", "especialidade", "senha"]
 
-    def clean_especialidade(self):
-        especialidade = self.cleaned_data["especialidade"].strip()
-        if not especialidade:
-            raise forms.ValidationError("Este campo é obrigatório.", code="required")
-        return especialidade
-
     def save(self, commit=True):
         if not commit:
             raise ValueError("O cadastro de barbeiro grava usuário e perfil juntos: use commit=True.")

@@ -16,10 +16,32 @@
   </div>
 </div>
 
-<div class="bb-cartao p-4 mb-3">
-  <h2 class="h6 mb-2">Data e horário</h2>
-  <p class="text-secondary mb-0">A escolha de data e horário livre entra na próxima entrega (RF05 e RF06).</p>
-</div>
+<form method="get" class="bb-cartao p-4 mb-3">
+  <input type="hidden" name="servico" value="{{ servico.pk }}">
+  <label class="form-label" for="data">Data</label>
+  <div class="d-flex gap-2">
+    <input type="date" class="form-control" id="data" name="data" value="{{ data|date:'Y-m-d' }}" min="{{ hoje|date:'Y-m-d' }}">
+    <button type="submit" class="btn btn-outline-secondary text-nowrap">Ver horários</button>
+  </div>
+</form>
+
+<section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-horarios">
+  <h2 class="h6 mb-3" id="titulo-horarios">Horários livres em {{ data|date:"l, d/m" }}</h2>
+  {% if data_passada %}
+  <p class="text-secondary mb-0">Escolha uma data a partir de hoje.</p>
+  {% elif fechado %}
+  <p class="text-secondary mb-0">Barbearia fechada neste dia.</p>
+  {% elif horarios %}
+  <div class="d-flex flex-wrap gap-2" data-horarios>
+    {% for horario in horarios %}
+    <span class="btn btn-outline-light btn-sm disabled" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</span>
+    {% endfor %}
+  </div>
+  <p class="text-secondary small mt-3 mb-0">A confirmação do horário entra com o RF06.</p>
+  {% else %}
+  <p class="text-secondary mb-0">Nenhum horário livre nesta data. Tente outro dia.</p>
+  {% endif %}
+</section>
 
 <a class="btn btn-outline-secondary w-100 py-2" href="{% url 'lista_servicos' %}">Voltar aos serviços</a>
 {% endblock %}

@@ -66,3 +66,16 @@ def test_http_redireciona_para_https_menos_healthcheck(cliente_web):
     assert resposta.status_code == 301
     assert resposta["Location"].startswith("https://")
     assert cliente_web.get(reverse("saude")).status_code == 200
+
+
+def test_saude_responde_503_quando_o_banco_cai(cliente_web, monkeypatch):
+    """Healthcheck: se o banco não responde, o serviço se declara indisponível (503)."""
+    from django.db import connection
+
+    def falhar():
+        raise RuntimeError("banco fora do ar")
+
+    monkeypatch.setattr(connection, "cursor", falhar)
+    resposta = cliente_web.get(reverse("saude"), secure=True)
+    assert resposta.status_code == 503
+    assert resposta.json() == {"status": "erro", "banco": "erro"}
