@@ -21,6 +21,7 @@ from .services import (
     cancelar_agendamento,
     criar_agendamento,
     horarios_livres,
+    marcar_como_vistos,
 )
 
 
@@ -42,10 +43,10 @@ def _inicio_escolhido(texto):
 
 @login_required
 def agendar(request):
-    """RF05 e RF06: escolher a data, ver os horários livres e confirmar um deles.
+    """RF05 e RF06: escolher a data, ver os horários livres e reservar um deles.
 
     Quem não está logado vai para o login e volta para cá, com serviço e data preservados no `next`.
-    Só clientes confirmam; os outros perfis veem a grade, mas o POST responde 403.
+    Só clientes reservam; os outros perfis veem a grade, mas o POST responde 403.
     """
     if request.method == "POST":
         return _confirmar(request)
@@ -87,7 +88,7 @@ def _confirmar(request):
     messages.success(
         request,
         f"Agendado: {agendamento.servico.nome} com {agendamento.barbeiro.usuario.nome} "
-        f"em {quando:%d/%m} às {quando:%H:%M}. Aguarde a confirmação do barbeiro.",
+        f"em {quando:%d/%m} às {quando:%H:%M}.",
     )
     return redirect("meus_agendamentos")
 
@@ -96,7 +97,7 @@ def _confirmar(request):
 def agendar_para_cliente(request):
     """RF19: o barbeiro escolhe um serviço seu, a data e o horário, e diz para quem é.
 
-    GET mostra a grade (mesma do RF05); POST grava já confirmado e volta para a agenda daquele dia.
+    GET mostra a grade (mesma do RF05); POST grava e volta para a agenda daquele dia.
     """
     barbeiro = request.user.barbeiro
     servicos = list(Servico.objects.disponiveis().filter(barbeiro=barbeiro).order_by("nome"))
@@ -126,7 +127,7 @@ def agendar_para_cliente(request):
                 quando = timezone.localtime(agendamento.inicio)
                 messages.success(
                     request,
-                    f"Agendado e confirmado: {agendamento.servico.nome} para {agendamento.nome_do_cliente} "
+                    f"Agendado: {agendamento.servico.nome} para {agendamento.nome_do_cliente} "
                     f"em {quando:%d/%m} às {quando:%H:%M}.",
                 )
                 return redirect(f"{reverse('painel_barbeiro')}?data={quando.date().isoformat()}")
@@ -138,6 +139,15 @@ def agendar_para_cliente(request):
         contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
         contexto["escolhido"] = timezone.localtime(inicio) if inicio else None
     return render(request, "agendamentos/agendar_para_cliente.html", contexto)
+
+
+@barbeiro_requerido
+def avisos_vistos(request):
+    """RF15: o botão "Entendi" do painel apaga os avisos de novos agendamentos que estavam na tela."""
+    if request.method == "POST":
+        ids = [int(i) for i in request.POST.getlist("agendamento") if i.isdigit()]
+        marcar_como_vistos(request.user.barbeiro, ids)
+    return redirect("painel_barbeiro")
 
 
 @login_required

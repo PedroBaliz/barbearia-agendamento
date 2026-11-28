@@ -63,7 +63,7 @@ class HorarioIndisponivel(Exception):
     mensagem = "Horário não está mais disponível. Escolha outro."
 
 
-def _reservar(servicos, servico_id, inicio, status, **cliente):
+def _reservar(servicos, servico_id, inicio, **campos):
     """Grava o agendamento se o horário ainda estiver livre; base do RF06 e do RF19.
 
     Contra duas reservas simultâneas do mesmo horário (regra 1), a transação trava a linha do
@@ -85,30 +85,30 @@ def _reservar(servicos, servico_id, inicio, status, **cliente):
             inicio=inicio,
             fim=inicio + timedelta(minutes=servico.duracao_min),
             preco=servico.preco,
-            status=status,
-            **cliente,
+            status=Agendamento.Status.CONFIRMADO,
+            **campos,
         )
 
 
 def criar_agendamento(cliente, servico_id, inicio):
-    """RF06: o cliente agenda; nasce pendente e espera a confirmação do barbeiro (RF11)."""
-    return _reservar(Servico.objects.disponiveis(), servico_id, inicio, Agendamento.Status.PENDENTE, cliente=cliente)
+    """RF06: o cliente agenda e o horário já fica dele (confirmado); o barbeiro é avisado no painel (RF15)."""
+    return _reservar(Servico.objects.disponiveis(), servico_id, inicio, cliente=cliente)
 
 
 def agendar_pelo_barbeiro(barbeiro, servico_id, inicio, cliente=None, nome="", telefone=""):
     """RF19: o barbeiro agenda para quem pediu por mensagem, com ou sem conta.
 
-    Mesmas regras e mesma trava do RF06, mas só nos serviços do próprio barbeiro, e já nasce
-    confirmado: quem confirmaria é quem está marcando. Sem conta, o nome é obrigatório.
+    Mesmas regras e mesma trava do RF06, mas só nos serviços do próprio barbeiro. Não gera aviso
+    no painel (RF15), porque quem marcou foi ele. Sem conta, o nome é obrigatório.
     """
     if cliente is not None:
-        dados = {"cliente": cliente}
+        dados = {"cliente": cliente, "visto_pelo_barbeiro": True}
     elif nome.strip():
-        dados = {"cliente_nome": nome.strip(), "cliente_telefone": telefone.strip()}
+        dados = {"cliente_nome": nome.strip(), "cliente_telefone": telefone.strip(), "visto_pelo_barbeiro": True}
     else:
         raise ValueError("Informe a conta do cliente ou o nome dele.")
     servicos = Servico.objects.disponiveis().filter(barbeiro=barbeiro)
-    return _reservar(servicos, servico_id, inicio, Agendamento.Status.CONFIRMADO, **dados)
+    return _reservar(servicos, servico_id, inicio, **dados)
 
 
 class NaoCancelavel(Exception):
@@ -118,7 +118,7 @@ class NaoCancelavel(Exception):
 
 
 def cancelar_agendamento(cliente, agendamento_id):
-    """RF07: o próprio cliente cancela um agendamento pendente ou confirmado que ainda não começou.
+    """RF07: o próprio cliente cancela um agendamento ativo que ainda não começou.
 
     Devolve o agendamento cancelado; o horário volta a ficar livre porque cancelado não ocupa a
     agenda (regra 1). Agendamento de outro cliente não é encontrado (Agendamento.DoesNotExist), sem
@@ -143,4 +143,28 @@ def agenda_do_dia(barbeiro, data):
         .exclude(status__in=[Agendamento.Status.CANCELADO, Agendamento.Status.RECUSADO])
         .select_related("cliente", "servico")
         .order_by("inicio")
+    )
+
+
+def novos_agendamentos(barbeiro, agora=None):
+    """RF15: agendamentos de clientes que o barbeiro ainda não viu, ativos e que ainda não terminaram."""
+    return (
+        Agendamento.objects.filter(
+            barbeiro=barbeiro,
+            visto_pelo_barbeiro=False,
+            status__in=Agendamento.ATIVOS,
+            fim__gt=agora or timezone.now(),
+        )
+        .select_related("cliente", "servico")
+        .order_by("criado_em")
+    )
+
+
+def marcar_como_vistos(barbeiro, ids):
+    """RF15: "Entendi" apaga só os avisos que estavam na tela, e só os do próprio barbeiro.
+
+    Um agendamento criado entre abrir o painel e clicar continua avisando.
+    """
+    return Agendamento.objects.filter(barbeiro=barbeiro, pk__in=ids, visto_pelo_barbeiro=False).update(
+        visto_pelo_barbeiro=True
     )

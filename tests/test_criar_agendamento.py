@@ -67,7 +67,7 @@ def reservar(cliente_web, servico, inicio, **extra):
 
 @pytest.mark.django_db
 def test_criar_agendamento(logado, semana, corte, ana):
-    """Critério 1: cria pendente, com fim = início + duração e o preço atual do serviço."""
+    """Critério 1: cria confirmado (RF11 saiu do escopo), com fim = início + duração e o preço atual do serviço."""
     resposta = reservar(logado, corte, em(9, 30))
 
     assert resposta.status_code == 302
@@ -75,7 +75,7 @@ def test_criar_agendamento(logado, semana, corte, ana):
     agendamento = Agendamento.objects.get()
     assert agendamento.cliente == ana
     assert agendamento.barbeiro == corte.barbeiro
-    assert agendamento.status == Agendamento.Status.PENDENTE
+    assert agendamento.status == Agendamento.Status.CONFIRMADO
     assert agendamento.inicio == em(9, 30)
     assert agendamento.fim == em(10)
     assert agendamento.preco == Decimal("40.00")
@@ -83,7 +83,7 @@ def test_criar_agendamento(logado, semana, corte, ana):
 
     html = logado.get(reverse("meus_agendamentos")).content.decode()
     assert "Corte" in html
-    assert "Pendente" in html
+    assert "Confirmado" in html
 
 
 @pytest.mark.django_db
@@ -264,5 +264,5 @@ def test_mudar_horario_de_funcionamento_nao_cancela_agendamentos(cliente_https, 
     assert cliente_https.post(reverse("horario_funcionamento"), dados).status_code == 302
 
     agendamento.refresh_from_db()
-    assert agendamento.status == Agendamento.Status.PENDENTE
+    assert agendamento.status == Agendamento.Status.CONFIRMADO
     assert not HorarioFuncionamento.objects.get(dia_semana=SEGUNDA.weekday()).aberto

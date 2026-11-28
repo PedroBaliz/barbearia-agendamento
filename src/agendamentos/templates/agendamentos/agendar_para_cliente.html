@@ -4,7 +4,7 @@
 
 {% block conteudo %}
 <h1 class="h3 fw-bold mb-1">Agendar para um cliente</h1>
-<p class="text-secondary mb-3">Para quem pediu por mensagem ou no balcão. O agendamento já entra confirmado.</p>
+<p class="text-secondary mb-3">Para quem pediu por mensagem ou no balcão.</p>
 
 {% if not servicos %}
 <div class="bb-cartao p-4 mb-3">
@@ -52,7 +52,7 @@
   {% for campo in form %}
   {% include "partials/campo.html" %}
   {% endfor %}
-  <button type="submit" class="btn btn-bb w-100 py-2">Agendar e confirmar</button>
+  <button type="submit" class="btn btn-bb w-100 py-2">Agendar</button>
 </form>
 {% endif %}
 {% endif %}

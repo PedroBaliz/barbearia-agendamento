@@ -83,11 +83,11 @@ def admin_requerido(view):
 
 @barbeiro_requerido
 def painel_barbeiro(request):
-    """RF03 e RF09: painel do barbeiro com a agenda do dia, navegando para o dia anterior e o próximo.
+    """RF03, RF09 e RF15: painel do barbeiro com os avisos de novos agendamentos e a agenda do dia.
 
     Sempre a agenda do próprio barbeiro logado: não há parâmetro para escolher outro.
     """
-    from agendamentos.services import agenda_do_dia  # import local: agendamentos depende de contas
+    from agendamentos.services import agenda_do_dia, novos_agendamentos  # import local: agendamentos depende de contas
 
     hoje = timezone.localdate()
     try:
@@ -100,5 +100,6 @@ def painel_barbeiro(request):
         "anterior": dia - timedelta(days=1),
         "proximo": dia + timedelta(days=1),
         "agendamentos": agenda_do_dia(request.user.barbeiro, dia),
+        "novos": list(novos_agendamentos(request.user.barbeiro)),
     }
     return render(request, "contas/painel_barbeiro.html", contexto)

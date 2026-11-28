@@ -7,5 +7,6 @@ urlpatterns = [
     path("meus-agendamentos/", views.meus_agendamentos, name="meus_agendamentos"),
     path("meus-agendamentos/<int:pk>/cancelar/", views.cancelar, name="cancelar_agendamento"),
     path("barbeiro/agendar/", views.agendar_para_cliente, name="agendar_para_cliente"),
+    path("barbeiro/avisos/vistos/", views.avisos_vistos, name="avisos_vistos"),
     path("painel/horario/", views.horario_funcionamento, name="horario_funcionamento"),
 ]
