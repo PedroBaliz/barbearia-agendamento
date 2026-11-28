@@ -83,23 +83,32 @@ def admin_requerido(view):
 
 @barbeiro_requerido
 def painel_barbeiro(request):
-    """RF03, RF09 e RF15: painel do barbeiro com os avisos de novos agendamentos e a agenda do dia.
+    """RF03, RF09, RF15 e RF20: painel do barbeiro com os avisos e a agenda do dia (agendamentos e bloqueios).
 
     Sempre a agenda do próprio barbeiro logado: não há parâmetro para escolher outro.
     """
-    from agendamentos.services import agenda_do_dia, novos_agendamentos  # import local: agendamentos depende de contas
+    # import local: agendamentos depende de contas
+    from agendamentos.services import agenda_do_dia, avisos_do_barbeiro, bloqueios_do_dia
 
     hoje = timezone.localdate()
     try:
         dia = date.fromisoformat(request.GET["data"])
     except (KeyError, ValueError):
         dia = hoje
+    barbeiro = request.user.barbeiro
+    agora = timezone.now()
+    agendamentos = list(agenda_do_dia(barbeiro, dia))
+    for agendamento in agendamentos:
+        agendamento.cancelavel = agendamento.pode_cancelar(agora)
+    bloqueios = list(bloqueios_do_dia(barbeiro, dia))
     contexto = {
         "hoje": hoje,
         "dia": dia,
         "anterior": dia - timedelta(days=1),
         "proximo": dia + timedelta(days=1),
-        "agendamentos": agenda_do_dia(request.user.barbeiro, dia),
-        "novos": list(novos_agendamentos(request.user.barbeiro)),
+        "agendamentos": agendamentos,
+        # Agenda do dia com os bloqueios intercalados por horário (RF20).
+        "itens": sorted(agendamentos + bloqueios, key=lambda item: item.inicio),
+        "avisos": list(avisos_do_barbeiro(barbeiro, agora)),
     }
     return render(request, "contas/painel_barbeiro.html", contexto)

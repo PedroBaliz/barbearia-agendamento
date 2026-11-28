@@ -6,6 +6,7 @@ As views só chamam estas funções: a regra fica num lugar só e cada uma tem o
 from datetime import datetime, timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from contas.models import Barbeiro
@@ -126,11 +127,29 @@ def cancelar_agendamento(cliente, agendamento_id):
     """
     with transaction.atomic():
         agendamento = Agendamento.objects.select_for_update().get(pk=agendamento_id, cliente=cliente)
-        if not agendamento.pode_cancelar():
-            raise NaoCancelavel(NaoCancelavel.mensagem)
-        agendamento.status = Agendamento.Status.CANCELADO
-        agendamento.save(update_fields=["status", "atualizado_em"])
-        return agendamento
+        return _cancelar(agendamento, Agendamento.CanceladoPor.CLIENTE)
+
+
+def cancelar_pelo_barbeiro(barbeiro, agendamento_id):
+    """RF20: o barbeiro cancela um agendamento seu que ainda não começou (imprevisto, desistência).
+
+    É a saída para o horário que já tem cliente e por isso não pode ser bloqueado (RF10).
+    Agendamento de outro barbeiro não é encontrado (Agendamento.DoesNotExist).
+    """
+    with transaction.atomic():
+        agendamento = Agendamento.objects.select_for_update().get(pk=agendamento_id, barbeiro=barbeiro)
+        return _cancelar(agendamento, Agendamento.CanceladoPor.BARBEIRO)
+
+
+def _cancelar(agendamento, por):
+    """Cancela e registra quem cancelou. Cancelamento do cliente volta a avisar o barbeiro (RF20)."""
+    if not agendamento.pode_cancelar():
+        raise NaoCancelavel(NaoCancelavel.mensagem)
+    agendamento.status = Agendamento.Status.CANCELADO
+    agendamento.cancelado_por = por
+    agendamento.visto_pelo_barbeiro = por == Agendamento.CanceladoPor.BARBEIRO
+    agendamento.save(update_fields=["status", "cancelado_por", "visto_pelo_barbeiro", "atualizado_em"])
+    return agendamento
 
 
 def agenda_do_dia(barbeiro, data):
@@ -146,22 +165,31 @@ def agenda_do_dia(barbeiro, data):
     )
 
 
-def novos_agendamentos(barbeiro, agora=None):
-    """RF15: agendamentos de clientes que o barbeiro ainda não viu, ativos e que ainda não terminaram."""
+def bloqueios_do_dia(barbeiro, data):
+    """RF20: bloqueios do barbeiro que cruzam a data (inclusive os de vários dias), para a agenda do dia."""
+    inicio_do_dia = _aware(data, datetime.min.time())
+    return BloqueioHorario.objects.filter(
+        barbeiro=barbeiro, inicio__lt=inicio_do_dia + timedelta(days=1), fim__gt=inicio_do_dia
+    ).order_by("inicio")
+
+
+def avisos_do_barbeiro(barbeiro, agora=None):
+    """RF15 e RF20: o que o barbeiro ainda não viu: agendamentos novos e cancelamentos feitos pelo cliente.
+
+    Só de horários que ainda não terminaram; o que já passou não precisa mais de aviso.
+    """
+    novo = Q(status__in=Agendamento.ATIVOS)
+    cancelado_pelo_cliente = Q(status=Agendamento.Status.CANCELADO, cancelado_por=Agendamento.CanceladoPor.CLIENTE)
     return (
-        Agendamento.objects.filter(
-            barbeiro=barbeiro,
-            visto_pelo_barbeiro=False,
-            status__in=Agendamento.ATIVOS,
-            fim__gt=agora or timezone.now(),
-        )
+        Agendamento.objects.filter(novo | cancelado_pelo_cliente)
+        .filter(barbeiro=barbeiro, visto_pelo_barbeiro=False, fim__gt=agora or timezone.now())
         .select_related("cliente", "servico")
-        .order_by("criado_em")
+        .order_by("atualizado_em")
     )
 
 
 def marcar_como_vistos(barbeiro, ids):
-    """RF15: "Entendi" apaga só os avisos que estavam na tela, e só os do próprio barbeiro.
+    """RF15/RF20: "Entendi" apaga só os avisos que estavam na tela, e só os do próprio barbeiro.
 
     Um agendamento criado entre abrir o painel e clicar continua avisando.
     """

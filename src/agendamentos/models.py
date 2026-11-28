@@ -69,6 +69,10 @@ class Agendamento(models.Model):
         CANCELADO = "cancelado", "Cancelado"
         CONCLUIDO = "concluido", "Concluído"
 
+    class CanceladoPor(models.TextChoices):
+        CLIENTE = "cliente", "Cliente"
+        BARBEIRO = "barbeiro", "Barbeiro"
+
     # Só estes ocupam a agenda do barbeiro (regra 1 do modelo de dados).
     ATIVOS = (Status.PENDENTE, Status.CONFIRMADO)
 
@@ -86,7 +90,8 @@ class Agendamento(models.Model):
     # Desde 28/11 todo agendamento nasce confirmado (o RF11 saiu do escopo). `pendente` fica só para
     # o histórico; os pendentes antigos viraram confirmados na migration 0004.
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMADO)
-    # RF15: o barbeiro vê no painel os agendamentos novos que ainda não viu.
+    cancelado_por = models.CharField(max_length=10, choices=CanceladoPor.choices, blank=True)
+    # RF15/RF20: o barbeiro já viu a última novidade deste agendamento (criado ou cancelado pelo cliente).
     visto_pelo_barbeiro = models.BooleanField(default=False)
     preco = models.DecimalField("preço (R$)", max_digits=8, decimal_places=2)
     criado_em = models.DateTimeField(auto_now_add=True)

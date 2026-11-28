@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cancelar agendamento · BarberBook{% endblock %}
+
+{% block conteudo %}
+<h1 class="h3 fw-bold mb-3">Cancelar este agendamento?</h1>
+
+<div class="bb-cartao p-4 mb-3">
+  <h2 class="h5 mb-1">{{ agendamento.nome_do_cliente }}</h2>
+  <p class="text-secondary mb-0">
+    {{ agendamento.servico.nome }} · {{ agendamento.inicio|date:"l, d/m" }} às {{ agendamento.inicio|date:"H:i" }}
+  </p>
+  {% if agendamento.cliente_telefone %}<p class="text-secondary small mb-0">{{ agendamento.cliente_telefone }}</p>{% endif %}
+</div>
+
+<p class="text-secondary">
+  O horário volta a ficar livre.
+  {% if agendamento.cliente_id %}O cliente verá "Cancelado pelo barbeiro" nos agendamentos dele.{% else %}Este cliente não tem conta: avise-o por mensagem.{% endif %}
+</p>
+
+<form method="post" class="mb-2">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger w-100 py-2">Sim, cancelar</button>
+</form>
+<a class="btn btn-outline-secondary w-100 py-2" href="{{ voltar }}">Não, manter agendamento</a>
+{% endblock %}

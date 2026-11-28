@@ -159,12 +159,13 @@ O registro central do sistema.
 | inicio | data/hora | obrigatório; no futuro |
 | fim | data/hora | calculado: `inicio + servico.duracao_min` |
 | status | enum | `confirmado` (padrão), `cancelado`, `concluido`; `pendente` e `recusado` ficam só no histórico (RF11 retirado em 28/11) |
-| visto_pelo_barbeiro | booleano | `false` ao ser criado pelo cliente; vira `true` no "Entendi" do painel ou quando o próprio barbeiro marcou (RF15) |
+| cancelado_por | enum | `cliente` ou `barbeiro`; vazio enquanto não foi cancelado (RF07, RF20) |
+| visto_pelo_barbeiro | booleano | o barbeiro já viu a última novidade: `false` quando o cliente cria ou cancela; `true` no "Entendi" do painel ou quando foi o próprio barbeiro que agiu (RF15, RF20) |
 | preco | decimal (8,2) | cópia do preço do serviço no momento do agendamento |
 | criado_em | data/hora | automático |
 | atualizado_em | data/hora | automático |
 
-**RF:** RF05, RF06, RF07, RF08, RF09, RF14, RF15, RF16, RF19
+**RF:** RF05, RF06, RF07, RF08, RF09, RF14, RF15, RF16, RF19, RF20
 
 ## Regras de negócio que o modelo precisa garantir
 
@@ -172,7 +173,7 @@ O registro central do sistema.
 2. **Dentro do funcionamento:** o intervalo `inicio–fim` precisa caber inteiro no `horario_funcionamento` do dia da semana, e o dia precisa estar `aberto` (RF05 depende de RF18).
 3. **Fora de bloqueios:** o intervalo não pode cruzar nenhum `bloqueio_horario` do barbeiro (RF10). No sentido inverso, o barbeiro não consegue bloquear um período que cruza agendamento ativo; bloqueio e agendamento travam a mesma linha do barbeiro, então nunca ficam os dois no mesmo horário.
 4. **Serviço coerente:** `servico.barbeiro_id` precisa ser igual a `agendamento.barbeiro_id`, e serviço e barbeiro precisam estar ativos.
-5. **Cancelamento:** só o próprio cliente cancela, e só agendamentos `pendente` ou `confirmado` que ainda não começaram (RF07).
+5. **Cancelamento:** o próprio cliente (RF07) ou o barbeiro do agendamento (RF20) cancela, e só agendamentos ativos que ainda não começaram. `cancelado_por` registra quem foi.
 6. **Sem etapa de confirmação:** todo agendamento nasce `confirmado`. O barbeiro é avisado no painel (RF15) e controla a agenda com bloqueios (RF10). *Revisado em 28/11: o RF11 (confirmar/recusar) saiu do escopo.*
 7. **Cliente identificado:** todo agendamento tem um cliente com conta **ou** o nome do cliente (constraint `agendamento_com_cliente_ou_nome`). O agendamento feito pelo barbeiro (RF19) segue as regras 1 a 4.
 
