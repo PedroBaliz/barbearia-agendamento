@@ -2,6 +2,39 @@
 
 Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.0] – 2026-11-30 · Entrega final
+
+Fecha o escopo do MVP. Os 11 Must já estavam prontos desde a v0.5.0; esta versão entrega os Should restantes, ajusta o escopo depois de testar o sistema rodando e registra as decisões em ADRs. Fecha as issues #8, #10, #15, #16, #17, #67 e #71. O #11 foi retirado do escopo.
+
+### Adicionado
+
+- RF08: "Meus agendamentos" mostra duas listas: **próximos** (do mais perto ao mais longe, inclusive o que está em andamento) e **anteriores** (do mais recente ao mais antigo). Cada item mostra data, horário, barbeiro, serviço, preço gravado no agendamento e status (#8).
+- RF10: tela "Minhas indisponibilidades" no painel do barbeiro. Ele bloqueia um período (início, fim e motivo opcional), vê os próximos bloqueios e remove os seus, e os horários bloqueados somem da grade. Não é possível bloquear por cima de agendamento ativo: a tela lista os conflitos. O bloqueio usa a mesma trava de linha da reserva, então bloqueio e agendamento nunca ficam no mesmo horário (#10).
+- RF15 (revisado): o painel do barbeiro mostra os agendamentos novos feitos por clientes, com o botão "Entendi" (#15).
+- RF16: o admin vê os agendamentos de todos os barbeiros no Django Admin, com filtros por status, barbeiro e data e busca pelo cliente, com ou sem conta (#16).
+- RF17: o admin cadastra barbeiros num passo só (conta + perfil, com as regras do RF04) e os desativa. A exclusão fica bloqueada para não quebrar o histórico, e o admin é avisado ao desativar um barbeiro com agendamentos futuros (#17).
+- RF19: o barbeiro agenda para um cliente que pediu por mensagem, seja pela conta do cliente (e-mail) ou só com nome e telefone. Mesmas regras e mesma trava do RF06 (#67).
+- RF20: o barbeiro cancela os próprios agendamentos que ainda não começaram, e o cliente vê "Cancelado pelo barbeiro". O painel avisa quando o cliente cancela ("Novidades") e mostra os bloqueios na agenda do dia (#71).
+- ADRs 0004 (trava de linha contra reserva dupla), 0005 (regras em `services.py`), 0006 (agendamento nasce confirmado), 0007 (cliente sem conta no agendamento) e 0008 (Django Admin como painel do admin).
+- Migrations `0003_cliente_sem_conta`, `0004_confirmado_direto_e_aviso` e `0005_cancelado_por`.
+- Testes de aceitação de todos os RFs novos, com mais dois testes de concorrência real: barbeiro contra cliente no mesmo horário, e bloqueio contra agendamento.
+
+### Alterado
+
+- **O agendamento nasce confirmado** (decisão de 28/11, ADR 0006): a etapa de confirmar ou recusar deixava o cliente sem resposta. Os pendentes antigos viraram confirmados na migration 0004.
+- **Só o admin cadastra barbeiros** (decisão de 30/11, ADR 0008): o cadastro público em `/contas/cadastro/barbeiro/` foi removido, porque deixava qualquer pessoa aparecer na vitrine como barbeiro. As regras do RF04 continuam no formulário usado pelo admin.
+- `agendamento.cliente` passou a ser opcional, com `cliente_nome` e `cliente_telefone` para o cliente sem conta e uma constraint que exige um dos dois (ADR 0007).
+- O modelo de dados ganhou os campos novos e as regras 5 a 7 revisadas.
+
+### Removido
+
+- RF11 (barbeiro confirma ou recusa): fechado como não planejado (ADR 0006).
+- Rota pública de cadastro de barbeiro (`/contas/cadastro/barbeiro/`).
+
+### Corrigido
+
+- Os avisos do painel passaram a sair em ordem de horário do agendamento: a ordem anterior, por horário de alteração, empatava quando duas mudanças caíam no mesmo instante e deixava um teste instável (#75).
+
 ## [0.5.0] – 2026-11-28 · Agendamento
 
 O coração do sistema: o cliente vê os horários livres, agenda sem conflito e cancela; o barbeiro vê a agenda do dia. Fecha as issues #5, #6, #7, #9 e #60. Com esta versão, **os 11 Must estão prontos** e o Marco IT2 (#37) está cumprido, 5 dias antes de 03/12.

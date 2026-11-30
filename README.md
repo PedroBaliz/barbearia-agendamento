@@ -8,7 +8,7 @@ Sistema web de agendamento para barbearias — Projeto Integrador Ciclo 2 de Eng
 
 Barbearias pequenas controlam horários por WhatsApp ou caderno, o que gera conflitos de agenda, faltas e perda de clientes. O sistema permite que o cliente veja horários livres e agende sozinho, e que o barbeiro gerencie a própria agenda.
 
-## Funcionalidades principais (MVP — Must have)
+## Funcionalidades principais (MVP — Must have) — v0.5.0
 
 | Funcionalidade | Requisitos | Situação |
 |---|---|---|
@@ -19,9 +19,30 @@ Barbearias pequenas controlam horários por WhatsApp ou caderno, o que gera conf
 | Cancelamento de agendamento | RF07 | ✅ v0.5.0 |
 | Agenda do dia do barbeiro | RF09 | ✅ v0.5.0 |
 
-Telas já disponíveis: `/contas/cadastro/` (cliente; barbeiros são cadastrados pelo admin em `/admin/`), `/contas/entrar/`, `/contas/minha-conta/`, `/barbeiro/` (painel e agenda do dia do barbeiro), `/barbeiro/servicos/` (serviços do barbeiro), `/servicos/` (vitrine pública), `/agendar/?servico=` (horários livres e agendamento), `/meus-agendamentos/` (próximos agendamentos e cancelamento) e `/painel/horario/` (horário de funcionamento, admin).
+## Funcionalidades complementares (Should) — v1.0.0
 
-O backlog completo (18 requisitos, priorizados por MoSCoW) está no GitHub Projects do repositório.
+| Funcionalidade | Requisitos | Situação |
+|---|---|---|
+| Histórico do cliente (próximos e anteriores) | RF08 | ✅ v1.0.0 |
+| Barbeiro bloqueia horários em que não atende | RF10 | ✅ v1.0.0 |
+| Aviso no painel do barbeiro quando um cliente agenda ou cancela | RF15, RF20 | ✅ v1.0.0 |
+| Admin vê todos os agendamentos e gerencia barbeiros (Django Admin) | RF16, RF17 | ✅ v1.0.0 |
+| Barbeiro agenda para um cliente que pediu por mensagem, com ou sem conta | RF19 | ✅ v1.0.0 |
+| Barbeiro cancela agendamentos e vê os bloqueios na agenda do dia | RF20 | ✅ v1.0.0 |
+| ~~Barbeiro confirma ou recusa o agendamento~~ | ~~RF11~~ | ❌ Fora do escopo: o agendamento já nasce confirmado ([ADR 0006](docs/adr/0006-agendamento-nasce-confirmado.md)) |
+
+Telas:
+
+| Quem | Telas |
+|---|---|
+| Visitante | `/` (início), `/servicos/` (vitrine), `/contas/cadastro/` (cadastro de cliente), `/contas/entrar/` |
+| Cliente | `/agendar/?servico=` (horários livres e agendamento), `/meus-agendamentos/` (próximos, anteriores e cancelamento), `/contas/minha-conta/` |
+| Barbeiro | `/barbeiro/` (painel: novidades e agenda do dia com bloqueios), `/barbeiro/agendar/` (agendar para um cliente), `/barbeiro/bloqueios/` (indisponibilidades), `/barbeiro/servicos/` (serviços) |
+| Admin (superusuário) | `/admin/` (agendamentos e barbeiros: RF16, RF17; ADR 0008), `/painel/horario/` (horário de funcionamento) |
+
+Barbeiros não se cadastram sozinhos: o admin cria a conta em `/admin/` ([ADR 0008](docs/adr/0008-django-admin-como-painel-do-admin.md)).
+
+O backlog completo (RF01 a RF20, priorizados por MoSCoW) está no GitHub Projects do repositório.
 
 ## Estrutura do repositório
 
