@@ -19,7 +19,7 @@ Barbearias pequenas controlam horários por WhatsApp ou caderno, o que gera conf
 | Cancelamento de agendamento | RF07 | ✅ v0.5.0 |
 | Agenda do dia do barbeiro | RF09 | ✅ v0.5.0 |
 
-Telas já disponíveis: `/contas/cadastro/` (cliente), `/contas/cadastro/barbeiro/`, `/contas/entrar/`, `/contas/minha-conta/`, `/barbeiro/` (painel e agenda do dia do barbeiro), `/barbeiro/servicos/` (serviços do barbeiro), `/servicos/` (vitrine pública), `/agendar/?servico=` (horários livres e agendamento), `/meus-agendamentos/` (próximos agendamentos e cancelamento) e `/painel/horario/` (horário de funcionamento, admin).
+Telas já disponíveis: `/contas/cadastro/` (cliente; barbeiros são cadastrados pelo admin em `/admin/`), `/contas/entrar/`, `/contas/minha-conta/`, `/barbeiro/` (painel e agenda do dia do barbeiro), `/barbeiro/servicos/` (serviços do barbeiro), `/servicos/` (vitrine pública), `/agendar/?servico=` (horários livres e agendamento), `/meus-agendamentos/` (próximos agendamentos e cancelamento) e `/painel/horario/` (horário de funcionamento, admin).
 
 O backlog completo (18 requisitos, priorizados por MoSCoW) está no GitHub Projects do repositório.
 
