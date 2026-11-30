@@ -211,19 +211,19 @@ def avisos_vistos(request):
 
 @login_required
 def meus_agendamentos(request):
-    """Agendamentos do cliente que ainda não terminaram, com o botão Cancelar (RF07).
+    """RF08: duas listas, próximos (do mais perto ao mais longe) e anteriores (do mais recente ao mais antigo).
 
-    O histórico completo, com os passados, é o RF08.
+    "Próximo" é o que ainda não terminou, inclusive o que está em andamento; só ele pode ter o botão
+    Cancelar (RF07). O preço mostrado é o gravado no agendamento, não o atual do serviço.
     """
     agora = timezone.now()
-    agendamentos = list(
-        Agendamento.objects.filter(cliente=request.user, fim__gt=agora)
-        .select_related("servico", "barbeiro__usuario")
-        .order_by("inicio")
-    )
-    for agendamento in agendamentos:
+    meus = Agendamento.objects.filter(cliente=request.user).select_related("servico", "barbeiro__usuario")
+    proximos = list(meus.filter(fim__gt=agora).order_by("inicio"))
+    for agendamento in proximos:
         agendamento.cancelavel = agendamento.pode_cancelar(agora)
-    return render(request, "agendamentos/meus_agendamentos.html", {"agendamentos": agendamentos})
+    anteriores = meus.filter(fim__lte=agora).order_by("-inicio")
+    contexto = {"agendamentos": proximos, "anteriores": anteriores}
+    return render(request, "agendamentos/meus_agendamentos.html", contexto)
 
 
 @login_required
