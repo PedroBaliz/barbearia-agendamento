@@ -11,8 +11,13 @@ class HorarioFuncionamentoAdmin(admin.ModelAdmin):
 
 @admin.register(Agendamento)
 class AgendamentoAdmin(admin.ModelAdmin):
-    list_display = ["inicio", "barbeiro", "servico", "nome_do_cliente", "status", "preco"]
-    list_filter = ["status", "barbeiro"]
+    """RF16: o admin vê os agendamentos de todos os barbeiros, filtra por data, barbeiro e status e busca pelo cliente.
+
+    Decisão de escopo (ADR 0008): o painel do admin é o Django Admin, sem tela própria.
+    """
+
+    list_display = ["inicio", "barbeiro", "servico", "nome_do_cliente", "status", "cancelado_por", "preco"]
+    list_filter = ["status", "barbeiro", ("inicio", admin.DateFieldListFilter)]
     date_hierarchy = "inicio"
     search_fields = [
         "cliente__nome",
@@ -23,6 +28,7 @@ class AgendamentoAdmin(admin.ModelAdmin):
         "servico__nome",
     ]
     list_select_related = ["barbeiro__usuario", "servico", "cliente"]
+    ordering = ["-inicio"]
 
 
 @admin.register(BloqueioHorario)
