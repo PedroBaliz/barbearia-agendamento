@@ -1,4 +1,9 @@
-"""RF04 – Como barbeiro, quero me cadastrar informando nome e especialidade (issue #4)."""
+"""RF04 – Cadastro de barbeiro com nome e especialidade (issue #4).
+
+Desde 30/11 o cadastro de barbeiro é feito só pelo admin, no Django Admin (decisão do Pedro, ADR 0008):
+o cadastro público deixava qualquer pessoa aparecer na vitrine como barbeiro. As regras do RF04 continuam
+as mesmas, no mesmo formulário (CadastroBarbeiroForm), agora usado pelo admin.
+"""
 
 import pytest
 from django.urls import reverse
@@ -6,7 +11,7 @@ from django.urls import reverse
 from contas.forms import CadastroBarbeiroForm
 from contas.models import Barbeiro, Usuario
 
-URL = reverse("cadastro_barbeiro")
+URL = reverse("admin:contas_barbeiro_add")
 DADOS = {
     "nome": "Bruno Lima",
     "email": "bruno@exemplo.com",
@@ -17,9 +22,15 @@ DADOS = {
 pytestmark = pytest.mark.django_db
 
 
-def test_cadastro_barbeiro(cliente_https):
+@pytest.fixture
+def admin_https(cliente_https):
+    cliente_https.force_login(Usuario.objects.create_superuser(email="admin@exemplo.com", password="x", nome="Admin"))
+    return cliente_https
+
+
+def test_cadastro_barbeiro(admin_https):
     """Critério 1: cria usuário com papel barbeiro e o perfil de barbeiro ligado a ele."""
-    resposta = cliente_https.post(URL, DADOS)
+    resposta = admin_https.post(URL, DADOS)
 
     assert resposta.status_code == 302
     usuario = Usuario.objects.get(email="bruno@exemplo.com")
@@ -27,42 +38,49 @@ def test_cadastro_barbeiro(cliente_https):
     assert usuario.check_password(DADOS["senha"])
     assert usuario.barbeiro.especialidade == "Degradê e barba"
     assert usuario.barbeiro.ativo
-    assert int(cliente_https.session["_auth_user_id"]) == usuario.pk
 
 
-def test_tela_de_cadastro_barbeiro_abre(cliente_https):
-    resposta = cliente_https.get(URL)
+def test_tela_de_cadastro_barbeiro_abre(admin_https):
+    resposta = admin_https.get(URL)
     assert resposta.status_code == 200
-    assert list(resposta.context["form"].fields) == ["nome", "email", "especialidade", "senha"]
+    assert list(resposta.context["adminform"].form.fields) == ["nome", "email", "senha", "especialidade"]
+
+
+def test_cadastro_publico_de_barbeiro_nao_existe_mais(cliente_https):
+    """Decisão de 30/11: ninguém se cadastra sozinho como barbeiro."""
+    assert cliente_https.get("/contas/cadastro/barbeiro/").status_code == 404
+    assert cliente_https.post("/contas/cadastro/barbeiro/", DADOS).status_code == 404
+    assert "Peça seu acesso à barbearia." in cliente_https.get(reverse("cadastro")).content.decode()
+    assert not Usuario.objects.exists()
 
 
 @pytest.mark.parametrize("especialidade", ["", "   "])
-def test_especialidade_em_branco(cliente_https, especialidade):
+def test_especialidade_em_branco(admin_https, especialidade):
     """Critério 2: sem especialidade o cadastro não conclui e o campo fica destacado."""
-    resposta = cliente_https.post(URL, {**DADOS, "especialidade": especialidade})
+    resposta = admin_https.post(URL, {**DADOS, "especialidade": especialidade})
 
     assert resposta.status_code == 200
-    assert resposta.context["form"].errors["especialidade"] == ["Este campo é obrigatório."]
+    assert "Este campo é obrigatório." in resposta.context["adminform"].form.errors["especialidade"]
     assert 'id="id_especialidade"' in resposta.content.decode()
-    assert "is-invalid" in resposta.content.decode()
-    assert not Usuario.objects.exists()
+    assert "errors" in resposta.content.decode()
+    assert Usuario.objects.count() == 1  # só o admin
     assert not Barbeiro.objects.exists()
 
 
-def test_email_ja_cadastrado(cliente_https):
+def test_email_ja_cadastrado(admin_https):
     """Critério 3: e-mail existente mostra "E-mail já cadastrado" (vale também para e-mail de cliente)."""
     Usuario.objects.create_user(email="bruno@exemplo.com", password="outra-senha-123", nome="Cliente")
 
-    resposta = cliente_https.post(URL, {**DADOS, "email": "Bruno@Exemplo.com"})
+    resposta = admin_https.post(URL, {**DADOS, "email": "Bruno@Exemplo.com"})
 
     assert "E-mail já cadastrado" in resposta.content.decode()
-    assert Usuario.objects.count() == 1
+    assert Usuario.objects.count() == 2  # o cliente e o admin
     assert not Barbeiro.objects.exists()
 
 
-def test_barbeiro_aparece_entre_os_disponiveis(cliente_https):
+def test_barbeiro_aparece_entre_os_disponiveis(admin_https):
     """Critério 4: depois do cadastro, o barbeiro está na lista de disponíveis para agendamento."""
-    cliente_https.post(URL, DADOS)
+    admin_https.post(URL, DADOS)
 
     disponiveis = Barbeiro.objects.disponiveis()
     assert [b.usuario.email for b in disponiveis] == ["bruno@exemplo.com"]

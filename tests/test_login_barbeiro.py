@@ -96,14 +96,6 @@ def test_senha_errada_mantem_mensagem_generica(cliente_https, barbeiro):
     assert resposta.context["form"].non_field_errors() == ["E-mail ou senha inválidos."]
 
 
-def test_cadastro_de_barbeiro_leva_ao_painel(cliente_https):
-    resposta = cliente_https.post(
-        reverse("cadastro_barbeiro"),
-        {"nome": "Caio", "email": "caio@exemplo.com", "especialidade": "Navalha", "senha": SENHA},
-    )
-    assert resposta.url == PAINEL
-
-
 def test_barbeiro_logado_em_entrar_vai_ao_painel(cliente_https, barbeiro):
     cliente_https.force_login(barbeiro)
     assert cliente_https.get(ENTRAR).url == PAINEL

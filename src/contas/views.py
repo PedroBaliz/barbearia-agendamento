@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from .forms import CadastroBarbeiroForm, CadastroClienteForm, LoginForm
+from .forms import CadastroClienteForm, LoginForm
 
 
 def _cadastrar(request, form_class, template):
@@ -27,11 +27,6 @@ def _cadastrar(request, form_class, template):
 def cadastro_cliente(request):
     """RF01: cria a conta com papel cliente e já entra logado."""
     return _cadastrar(request, CadastroClienteForm, "contas/cadastro.html")
-
-
-def cadastro_barbeiro(request):
-    """RF04: cria o usuário com papel barbeiro e o perfil de barbeiro ligado a ele."""
-    return _cadastrar(request, CadastroBarbeiroForm, "contas/cadastro_barbeiro.html")
 
 
 class EntrarView(LoginView):
