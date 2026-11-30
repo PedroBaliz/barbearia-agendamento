@@ -39,6 +39,16 @@ tests/         testes automatizados (pytest)
 Python 3.12 · Django 5 · Bootstrap 5 · PostgreSQL (local, CI e produção) · pytest · GitHub Actions · Vercel.
 Justificativa em [ADR 0001](docs/adr/0001-stack-tecnologica.md), [ADR 0002 (Vercel)](docs/adr/0002-hospedagem-vercel.md) e [ADR 0003 (PostgreSQL local)](docs/adr/0003-postgresql-no-desenvolvimento-local.md).
 
+Decisões de projeto e de escopo:
+
+| ADR | Decisão |
+|---|---|
+| [0004](docs/adr/0004-trava-de-linha-contra-reserva-dupla.md) | Trava de linha no barbeiro contra reserva dupla |
+| [0005](docs/adr/0005-regras-de-negocio-em-services.md) | Regras de negócio numa camada de serviço (`services.py`) |
+| [0006](docs/adr/0006-agendamento-nasce-confirmado.md) | Agendamento nasce confirmado (RF11 fora do escopo) |
+| [0007](docs/adr/0007-cliente-sem-conta-no-agendamento.md) | Cliente sem conta guardado no próprio agendamento |
+| [0008](docs/adr/0008-django-admin-como-painel-do-admin.md) | Django Admin como painel do admin, e só o admin cadastra barbeiros |
+
 ## Documentação
 
 - [Configuração do ambiente](docs/ambiente.md) — como rodar, variáveis, CI, deploy na Vercel
