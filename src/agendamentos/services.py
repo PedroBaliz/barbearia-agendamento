@@ -177,6 +177,7 @@ def avisos_do_barbeiro(barbeiro, agora=None):
     """RF15 e RF20: o que o barbeiro ainda não viu: agendamentos novos e cancelamentos feitos pelo cliente.
 
     Só de horários que ainda não terminaram; o que já passou não precisa mais de aviso.
+    Em ordem de horário do agendamento.
     """
     novo = Q(status__in=Agendamento.ATIVOS)
     cancelado_pelo_cliente = Q(status=Agendamento.Status.CANCELADO, cancelado_por=Agendamento.CanceladoPor.CLIENTE)
@@ -184,7 +185,9 @@ def avisos_do_barbeiro(barbeiro, agora=None):
         Agendamento.objects.filter(novo | cancelado_pelo_cliente)
         .filter(barbeiro=barbeiro, visto_pelo_barbeiro=False, fim__gt=agora or timezone.now())
         .select_related("cliente", "servico")
-        .order_by("atualizado_em")
+        # Pelo horário do agendamento: o que acontece antes aparece primeiro. Ordenar por
+        # atualizado_em empatava quando duas mudanças caíam no mesmo instante do relógio.
+        .order_by("inicio", "pk")
     )
 
 

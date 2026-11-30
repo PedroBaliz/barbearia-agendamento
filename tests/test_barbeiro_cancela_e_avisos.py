@@ -169,7 +169,7 @@ def test_aviso_de_cancelamento(logado, agendamento, bruno, ana):
 
     resposta = logado.get(PAINEL)
 
-    assert resposta.context["avisos"] == [novo, agendamento]
+    assert resposta.context["avisos"] == [agendamento, novo]  # em ordem de horário: 10:00, depois 15:00
     html = resposta.content.decode()
     assert "Novidades (2)" in html
     assert "Cancelou" in html
