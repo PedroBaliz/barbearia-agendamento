@@ -1,5 +1,7 @@
 # BarberBook
 
+<p align="center"><img src="docs/marca/logo-barberbook.jpg" alt="Logo do BarberBook" width="480"></p>
+
 Sistema web de agendamento para barbearias — Projeto Integrador Ciclo 2 de Engenharia de Software (CEUB, 2026/2).
 
 🌐 **Site:** <https://barberbook-br.vercel.app>
@@ -72,6 +74,7 @@ Decisões de projeto e de escopo:
 
 ## Documentação
 
+- [Marca BarberBook](docs/marca/) — logo, cores e uso
 - [Configuração do ambiente](docs/ambiente.md) — como rodar, variáveis, CI, deploy na Vercel
 - [Entrega da IT1 – Jornada e planejamento](docs/entregas/IT1-jornada-e-planejamento.md) — resumo da fase e mapa dos artefatos
 - [Plano de gestão A01–A12](docs/gestao/) — TAP, EAP, cronograma, RACI, riscos (Kit de Artefatos preenchido)
