@@ -10,7 +10,9 @@
 {% if user.is_authenticated %}
 <div class="bb-cartao p-4 mb-3">
   <h2 class="h5 mb-2">Olá, {{ user.nome }}!</h2>
-  <p class="text-secondary mb-0">Você está logado. O agendamento de horários entra nas próximas entregas.</p>
+  <p class="text-secondary mb-0">
+    {% if user.barbeiro_ativo %}Sua agenda do dia e as novidades dos clientes estão no seu painel.{% elif user.eh_cliente %}Escolha um serviço, veja os horários livres e agende em poucos toques.{% else %}Bem-vindo ao BarberBook.{% endif %}
+  </p>
 </div>
 
 {% if user.barbeiro_ativo %}
@@ -33,10 +35,9 @@
 </form>
 {% else %}
 <div class="bb-cartao p-4 mb-3">
-  <h2 class="h5 mb-2">Em construção</h2>
+  <h2 class="h5 mb-2">Agende seu horário sem mensagem nem espera</h2>
   <p class="text-secondary mb-0">
-    Sistema de agendamento para barbearias. Crie sua conta ou entre; o agendamento
-    de horários entra nas próximas entregas.
+    Veja os serviços e os horários livres de cada barbeiro e reserve na hora. O horário já fica confirmado.
   </p>
 </div>
 
