@@ -2,6 +2,16 @@
 
 Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+
+- **O projeto passou a se chamar BarberBook** em tudo, não só nas telas:
+  - repositório renomeado para `PedroBaliz/barberbook` (o endereço antigo redireciona);
+  - projeto da Vercel renomeado para `barberbook`;
+  - site no novo endereço <https://barberbook-br.vercel.app> (o antigo, `barbearia-agendamento-phi.vercel.app`, continua funcionando);
+  - documentação, `pyproject.toml` e kit de gestão (`Kit_Artefatos_GP_BarberBook.xlsx`) atualizados.
+
 ## [1.0.0] – 2026-11-30 · Entrega final
 
 Fecha o escopo do MVP. Os 11 Must já estavam prontos desde a v0.5.0; esta versão entrega os Should restantes, ajusta o escopo depois de testar o sistema rodando e registra as decisões em ADRs. Fecha as issues #8, #10, #15, #16, #17, #67 e #71. O #11 foi retirado do escopo.
@@ -99,7 +109,7 @@ Primeiros requisitos funcionais: os 4 Must de cadastro e acesso (RF01–RF04). C
 
 ## [0.2.0] – 2026-11-25 · Ambiente, CI e deploy
 
-Primeira versão com código: o ambiente completo, com o site no ar em <https://barbearia-agendamento-phi.vercel.app>. Guia: [docs/ambiente.md](docs/ambiente.md). Fecha a issue #34.
+Primeira versão com código: o ambiente completo, com o site no ar em <https://barberbook-br.vercel.app>. Guia: [docs/ambiente.md](docs/ambiente.md). Fecha a issue #34.
 
 ### Adicionado
 
@@ -130,8 +140,8 @@ Primeira versão. Contém só documentação, sem código ainda. Resumo da fase:
 - Modelo de desenvolvimento: iterativo e incremental, Scrum enxuto + Kanban, Definição de Pronto.
 - Protótipo de interface (`docs/prototipo/`).
 
-[0.5.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.5.0
-[0.4.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.4.0
-[0.3.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.3.0
-[0.2.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.2.0
-[0.1.0]: https://github.com/PedroBaliz/barbearia-agendamento/releases/tag/v0.1.0
+[0.5.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.5.0
+[0.4.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.4.0
+[0.3.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.3.0
+[0.2.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.2.0
+[0.1.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.1.0

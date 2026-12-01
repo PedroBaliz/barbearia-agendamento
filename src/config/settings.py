@@ -1,4 +1,4 @@
-"""Configurações do Django para o Barbearia Agendamento.
+"""Configurações do Django para o BarberBook.
 
 Tudo que muda entre ambientes vem de variáveis de ambiente (ver .env.example na raiz).
 """

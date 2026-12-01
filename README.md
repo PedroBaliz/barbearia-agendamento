@@ -1,8 +1,8 @@
-# Barbearia Agendamento
+# BarberBook
 
 Sistema web de agendamento para barbearias — Projeto Integrador Ciclo 2 de Engenharia de Software (CEUB, 2026/2).
 
-🌐 **Site:** <https://barbearia-agendamento-phi.vercel.app>
+🌐 **Site:** <https://barberbook-br.vercel.app>
 
 ## Problema
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Barbearia" targetNamespace="https://github.com/PedroBaliz/barbearia-agendamento">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Barbearia" targetNamespace="https://github.com/PedroBaliz/barberbook">
   <bpmn:collaboration id="Collaboration_1">
     <bpmn:participant id="Participant_1" name="Agendamento na barbearia (To-Be)" processRef="Process_Agendamento" />
   </bpmn:collaboration>
