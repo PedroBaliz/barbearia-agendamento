@@ -1,6 +1,6 @@
 # Configuração do ambiente
 
-Este guia explica como o ambiente do Barbearia Agendamento está montado: o que roda na máquina de quem desenvolve, o que roda no CI e o que roda em produção. A ideia é que qualquer pessoa da equipe (ou de fora dela) consiga subir o projeto do zero e entender por que cada peça está ali. Isso atende ao critério C4 ("ambiente reproduzível por terceiros").
+Este guia explica como o ambiente do BarberBook está montado: o que roda na máquina de quem desenvolve, o que roda no CI e o que roda em produção. A ideia é que qualquer pessoa da equipe (ou de fora dela) consiga subir o projeto do zero e entender por que cada peça está ali. Isso atende ao critério C4 ("ambiente reproduzível por terceiros").
 
 ## Visão geral
 
@@ -29,7 +29,7 @@ flowchart LR
 |---|---|---|---|
 | Local | PostgreSQL local (recomendado, [ADR 0003](adr/0003-postgresql-no-desenvolvimento-local.md)) ou SQLite (`src/db.sqlite3`) | `true` | Desenvolver e testar rápido, com o mesmo banco do CI e da produção |
 | CI (GitHub Actions) | PostgreSQL 16 (container) | `false` | Garantir que lint, migrations e testes passam como em produção |
-| Produção (Vercel) | PostgreSQL Neon | `false` | Site público: <https://barbearia-agendamento-phi.vercel.app> |
+| Produção (Vercel) | PostgreSQL Neon | `false` | Site público: <https://barberbook-br.vercel.app> (o endereço antigo, `barbearia-agendamento-phi.vercel.app`, continua funcionando) |
 
 ## Stack e versões
 
@@ -211,7 +211,7 @@ O passo 4 existe porque a Vercel não tem uma etapa de "pré-deploy" onde rodar 
 ## Verificando se está tudo no ar
 
 ```bash
-curl https://barbearia-agendamento-phi.vercel.app/saude/
+curl https://barberbook-br.vercel.app/saude/
 # {"status": "ok", "banco": "ok"}
 ```
 

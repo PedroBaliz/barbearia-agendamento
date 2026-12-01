@@ -4,7 +4,7 @@ Protótipo de alta fidelidade das telas principais, feito no Figma para celular 
 
 **Figma:** <https://www.figma.com/design/ZZWuGeh6vUCyO3zgZYJ0MD>
 
-No protótipo, o produto aparece com o nome **BarberBook**, que é o nome de marca do sistema "Barbearia Agendamento".
+No protótipo, o produto aparece com o nome **BarberBook**, que desde 01/12 é também o nome oficial do sistema e do repositório (antes, "BarberBook").
 
 ## Telas
 
