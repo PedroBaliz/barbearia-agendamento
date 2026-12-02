@@ -144,4 +144,65 @@ Consolidado das 4 lições iniciais da IT1 somadas às práticas de construção
 | **L05** | IT2 | Engenharia / Qualidade | Implementação paralela de testes automatizados junto com os requisitos *Must* e deploy antecipado (Risco R5). | Permitiu detectar falhas de integração cedo e garantiu estabilidade antes da véspera da defesa. | Configurar CI e ambiente de deploy já na primeira iteração, sem deixar infraestrutura para o final. |
 | **L06** | IT3 | Equipe / Entrega | Revisão cruzada de Pull Requests e ensaio geral da apresentação entre os 3 integrantes (mitigação do Risco R2). | Garantiu que GP, Analista e Dev dominassem tanto a gestão quanto o funcionamento técnico do sistema. | Exigir revisão de código por outro membro da equipe em todo PR e realizar ensaio técnico antes da entrega final. |
 
+# Linha do Tempo (U1–U7), Fichas do Caderno de Dinâmicas e Roteiro de Defesa
+
+* **Projeto:** Corte Logo — Sistema Web de Agendamento para Barbearias
+* **Repositório:** `PedroBaliz/corte-logo`
+* **Tarefa do Cronograma (A04):** I | **Pacotes da EAP (A03):** 1.2, 7.1
+* **Responsável (GP):** Lucas Agra
+* **Marco Vinculado:** IT1 (`#33`) · **Defesa Única:** 07/12/2026
+
+---
+
+## 1. Linha do Tempo da Jornada do Usuário (`U1–U7`)
+
+Mapeamento ponta a ponta da experiência dos perfis (**Cliente**, **Barbeiro** e **Administrador**) no **Corte Logo**, substituindo o agendamento manual via WhatsApp/caderno:
+
+| Etapa | Perfil | Ação na Jornada | Como era antes (AS-IS) | Como funciona no Corte Logo (TO-BE) | Requisitos |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **U1** | Cliente | **Acesso e Cadastro** | Cliente mandava mensagem no WhatsApp sem saber se o barbeiro estava atendendo. | Cliente cria sua conta com nome, e-mail e senha (hash) e entra autenticado na plataforma. | `RF01`, `RF02` |
+| **U2** | Admin / Barbeiro | **Configuração da Barbearia e Serviços** | Horários de atendimento e preços ficavam soltos em conversas ou cartazes físicos. | Admin define o expediente da semana (`RF18`) e o barbeiro cadastra serviços com preço e duração (`RF12`). | `RF03`, `RF04`, `RF12`, `RF18` |
+| **U3** | Cliente | **Exploração do Catálogo** | Cliente precisava perguntar valores e tempo de cada corte antes de pedir horário. | Cliente visualiza a vitrine pública de serviços com preços e duração estimada. | `RF13` |
+| **U4** | Cliente | **Consulta de Horários Livres** | Barbeiro folheava o caderno manualmente para achar brechas entre atendimentos. | Sistema cruza expediente, bloqueios e duração do serviço, exibindo apenas horários livres. | `RF05` |
+| **U5** | Cliente | **Reserva do Atendimento** | Risco constante de dois clientes serem marcados no mesmo horário (conflito de agenda). | Cliente confirma o agendamento em poucos cliques e o sistema bloqueia o horário sem duplicidade. | `RF06` |
+| **U6** | Cliente | **Gestão e Cancelamento** | Desistências eram avisadas em cima da hora ou esquecidas, gerando horário ocioso. | Cliente consulta seus agendamentos e pode cancelar, liberando a vaga imediatamente na agenda. | `RF07`, `RF08` |
+| **U7** | Barbeiro | **Execução da Agenda Diária** | Barbeiro não tinha visão consolidada do dia e perdia controle de faltas (*no-show*). | Barbeiro acompanha a agenda cronológica do dia, bloqueia imprevistos e gerencia atendimentos. | `RF09`, `RF10`, `RF11` |
+
+---
+
+## 2. Fichas do Caderno de Dinâmicas (Síntese de Concepção)
+
+### Ficha 1 — Canvas de Problema, Proposta de Valor e Escopo (A01)
+* **Problema:** Barbearias de pequeno e médio porte perdem tempo interrompendo cortes para responder mensagens no WhatsApp, sofrem com choques de horário e têm alta taxa de horários ociosos por cancelamentos não registrados.
+* **Solução (Corte Logo):** Plataforma web responsiva onde o cliente visualiza serviços e horários reais disponíveis e agenda de forma autônoma, enquanto o barbeiro controla sua agenda diária e o admin gerencia o funcionamento da unidade.
+* **Meta SMART (A01):** Publicar até **07/12/2026** a versão `v1.0.0` em link público contendo os **11 requisitos Must Have**, cobertura de testes automatizados **≥ 60%** e documentação completa de engenharia e gestão.
+* **Fora de Escopo (v1.0):** Pagamento online, fila de espera em tempo real, sistema de avaliação/estrelas, aplicativo mobile nativo e suporte multi-barbearias.
+
+### Ficha 2 — Backlog Priorizado (MoSCoW) e Critérios de Aceitação
+* **Must Have (11 requisitos — Marco IT2 em 03/12):**
+  * *Autenticação:* `RF01` (Cadastro cliente), `RF02` (Login cliente), `RF03` (Login barbeiro), `RF04` (Cadastro barbeiro).
+  * *Serviços e Operação:* `RF12` (Cadastrar serviços), `RF13` (Listar serviços), `RF18` (Horário de funcionamento).
+  * *Agendamento:* `RF05` (Ver horários disponíveis), `RF06` (Agendar horário), `RF07` (Cancelar agendamento), `RF09` (Agenda diária do barbeiro).
+* **Should Have (Marco IT3 em 06/12 — sujeito à regra de corte do Risco R1):**
+  * `RF08` (Histórico do cliente), `RF10` (Bloqueio manual de horário), `RF11` (Confirmar/recusar agendamento), `RF16` (Visão geral admin), `RF17` (Gerenciar barbeiros).
+* **Could Have:** `RF14` e `RF15` (Notificações por e-mail).
+
+### Ficha 3 — Rastreabilidade (Jornada × Processo × Arquitetura × Testes)
+* **Processo (BPMN To-Be):** 3 raias (*Cliente, Sistema Corte Logo, Barbeiro*) cobrindo desde a consulta de disponibilidade (`U4`) até a atualização da agenda (`U7`).
+* **Stack Tecnológica:** Python + Django + PostgreSQL (com fallback/demo local ensaiada sem dependência de CDN externa — mitigação do Risco R5).
+* **Garantia de Qualidade:** Cada requisito *Must* possui critérios de aceitação testáveis (Dado/Quando/Então) vinculados à suíte automatizada (`≥ 60%` de cobertura).
+
+---
+
+## 3. Roteiro da Apresentação Única (15–20 minutos — 07/12/2026)
+
+Como as entregas **IT1, IT2 e IT3** foram unificadas na defesa final de **07/12/2026** (Mudança M03), a apresentação será dividida em **4 blocos cronometrados** com participação ativa dos 3 integrantes (mitigação do Risco R2):
+
+| Tempo | Bloco da Apresentação | Responsável | Conteúdo e Evidências Apresentadas |
+| :--- | :--- | :--- | :--- |
+| **00:00 – 04:00** *(4 min)* | **1. Contexto, Jornada (`U1–U7`) e Gestão (`A01–A12`)** | **Lucas (GP)** | • Apresentação do problema do **Corte Logo** e da Ficha 1 (objetivo SMART e fora de escopo).<br>• Demonstração da **Linha do Tempo `U1–U7`**.<br>• Resumo do **Plano de Gestão (`A01–A12`)**: marcos internos (27/11, 03/12, 06/12), matriz RACI (6 vias de comunicação), gestão de riscos (`R1` a `R7`) e quadro Kanban no GitHub Projects. |
+| **04:00 – 09:00** *(5 min)* | **2. Processo, Requisitos e Arquitetura** | **Matheus (Analista)** | • Fluxo **BPMN To-Be** e regras de negócio do cálculo de horários livres (Risco R3).<br>• Diagramas **UML** (Casos de Uso, Classes e Arquitetura Django + PostgreSQL).<br>• Evolução do **Protótipo no Figma** (9 telas padronizadas) para a interface final. |
+| **09:00 – 16:00** *(7 min)* | **3. Demonstração ao Vivo do Sistema (`v1.0.0`)** | **Pedro (Dev)** *(com apoio de Lucas e Matheus)* | • Navegação completa no link público (com plano de contingência local pronto caso haja oscilação de rede — Risco R5).<br>• Fluxo completo: Admin configura horário (`RF18`) → Barbeiro cria serviço (`RF12`) → Cliente cadastra (`RF01`), consulta horários livres (`RF05`), agenda (`RF06`) e cancela (`RF07`) → Barbeiro visualiza agenda (`RF09`).<br>• Evidência do **CI/CD**, cobertura de testes **≥ 60%** e release `v1.0.0`. |
+| **16:00 – 19:00** *(3 min)* | **4. Aceite (`A11`), Lições Aprendidas (`A12`) e Encerramento** | **Lucas + Equipe** | • Revisão do **Checklist de Aceite Formal (`A11`)** com os 11 requisitos *Must* entregues.<br>• Principais **Lições Aprendidas (`L01–L06`)** e roteiro de retomada/handover (`#39`).<br>• Espaço aberto para perguntas da banca/professor. |
+
 Equipe de 3 pessoas → 6 vias de comunicação (n × (n − 1)): tamanho adequado (Sommerville, p. 627).
