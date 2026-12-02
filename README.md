@@ -33,13 +33,22 @@ Barbearias pequenas controlam horários por WhatsApp ou caderno, o que gera conf
 | Barbeiro cancela agendamentos e vê os bloqueios na agenda do dia | RF20 | ✅ v1.0.0 |
 | ~~Barbeiro confirma ou recusa o agendamento~~ | ~~RF11~~ | ❌ Fora do escopo: o agendamento já nasce confirmado ([ADR 0006](docs/adr/0006-agendamento-nasce-confirmado.md)) |
 
+## Identidade visual — v1.1.0
+
+| O que | Situação |
+|---|---|
+| Nome e logo Corte Logo, tema claro (azul-marinho e dourado, Montserrat) — [marca](docs/marca/README.md) | ✅ v1.1.0 |
+| Bootstrap, fonte e CSS servidos pelo próprio site, sem CDN (demo funciona sem internet externa) | ✅ v1.1.0 |
+| Tela inicial, vitrine, agendar em etapas, meus agendamentos com status em cores | ✅ v1.1.0 |
+| Painel do barbeiro com resumo do dia, ações rápidas e agenda em linha do tempo | ✅ v1.1.0 |
+
 Telas:
 
 | Quem | Telas |
 |---|---|
 | Visitante | `/` (início), `/servicos/` (vitrine), `/contas/cadastro/` (cadastro de cliente), `/contas/entrar/` |
-| Cliente | `/agendar/?servico=` (horários livres e agendamento), `/meus-agendamentos/` (próximos, anteriores e cancelamento), `/contas/minha-conta/` |
-| Barbeiro | `/barbeiro/` (painel: novidades e agenda do dia com bloqueios), `/barbeiro/agendar/` (agendar para um cliente), `/barbeiro/bloqueios/` (indisponibilidades), `/barbeiro/servicos/` (serviços) |
+| Cliente | `/agendar/?servico=` (etapas, horários livres, resumo e confirmação), `/meus-agendamentos/` (próximos, anteriores e cancelamento), `/contas/minha-conta/` |
+| Barbeiro | `/barbeiro/` (painel: resumo de hoje, ações, novidades e agenda do dia com bloqueios), `/barbeiro/agendar/` (agendar para um cliente), `/barbeiro/bloqueios/` (indisponibilidades), `/barbeiro/servicos/` (serviços) |
 | Admin (superusuário) | `/admin/` (agendamentos e barbeiros: RF16, RF17; ADR 0008), `/painel/horario/` (horário de funcionamento) |
 
 Barbeiros não se cadastram sozinhos: o admin cria a conta em `/admin/` ([ADR 0008](docs/adr/0008-django-admin-como-painel-do-admin.md)).

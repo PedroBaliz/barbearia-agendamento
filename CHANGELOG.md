@@ -4,6 +4,23 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 ## [Não lançado]
 
+## [1.1.0] – 2026-12-02 · Design Corte Logo
+
+Novo nome, logo nova e todas as telas principais redesenhadas com a identidade da marca, **sem mudar o escopo**: os requisitos, as URLs e os dados continuam os mesmos da v1.0.0. É *minor* (e não *patch*) porque traz funcionalidade nova para quem usa: resumo e ações no painel, atalhos por perfil, confirmação antes de gravar o horário. Fecha as issues #82, #87, #88, #89 e #90.
+
+### Adicionado
+
+- **Identidade visual Corte Logo** (#87): tema claro com azul-marinho `#0B2A4A` e dourado `#E3AC33` (cores medidas na logo), fonte Montserrat, favicon e ícone para celular. Contraste AA: texto dourado em `#8A6100` e botão dourado com texto azul-marinho.
+- **Bootstrap, fonte e CSS servidos pelo próprio site**, sem CDN, para a demonstração funcionar sem internet externa (plano B, risco R5). Um teste garante que nenhuma página aponta para endereço externo.
+- Barra de navegação por perfil (visitante, cliente, barbeiro, admin) com a página atual marcada, e rodapé (#87).
+- **Tela inicial** (#88): para o visitante, chamada com a logo, "Como funciona" em 3 passos e até 3 serviços em destaque; para quem está logado, boas-vindas e atalhos do perfil em cartões.
+- **Vitrine** em grade de cartões (preço, duração, barbeiro e "Agendar"), com contagem e estado vazio que oferece ver todos os barbeiros (#88).
+- **Agendar em etapas** (#89): serviço → data → horário, atalhos para os próximos 7 dias, horários separados em manhã, tarde e noite, e **resumo antes de confirmar** (tocar no horário não grava mais na hora).
+- Depois de agendar, cartão **"Horário confirmado"** com serviço, barbeiro, data, hora e preço (#89).
+- **Meus agendamentos** com bloco de data, contagem e **status em cores**: confirmado, concluído, cancelado por você, cancelado pelo barbeiro (#89).
+- **Painel do barbeiro** (#90): resumo de hoje (atendimentos e próximo horário), barra de ações (agendar para cliente, bloquear horário, meus serviços), novidades em destaque e agenda em **linha do tempo** com bloqueios listrados.
+- Testes de interface: `test_visual_base.py`, `test_inicio_vitrine.py`, `test_agendar_visual.py` e `test_painel_visual.py`, incluindo dados extremos (nomes longos, listas vazias, 30 agendamentos, dia cheio). **318 testes, 98,5% de cobertura.**
+
 ### Alterado
 
 - **O projeto passou a se chamar Corte Logo**, com logo nova (`docs/marca/`). Em 01/12 ele tinha virado BarberBook, e em 02/12 a equipe trocou de novo, junto com a logo:
@@ -11,10 +28,13 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
   - projeto da Vercel renomeado para `corte-logo`;
   - site no novo endereço <https://corte-logo.vercel.app> (os antigos, `barberbook-br.vercel.app` e `barbearia-agendamento-phi.vercel.app`, continuam funcionando);
   - telas, documentação, `pyproject.toml` e kit de gestão (`Kit_Artefatos_GP_CorteLogo.xlsx`) atualizados.
+- Telas de bloqueios, agendar para um cliente e cancelar no mesmo visual (#90).
+- Alvos de toque de no mínimo 44 px e campos de 16 px no celular (evita o zoom automático), e animações desligadas para quem pede menos movimento.
 
 ### Corrigido
 
 - A tela inicial não mostra mais "Em construção" nem os textos da v0.3.0 (#82).
+- A seta de "próximo dia" do painel foi conferida: navega corretamente, e agora há um teste que segue o link (#90).
 
 ## [1.0.0] – 2026-11-30 · Entrega final
 
@@ -144,6 +164,8 @@ Primeira versão. Contém só documentação, sem código ainda. Resumo da fase:
 - Modelo de desenvolvimento: iterativo e incremental, Scrum enxuto + Kanban, Definição de Pronto.
 - Protótipo de interface (`docs/prototipo/`).
 
+[1.1.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v1.1.0
+[1.0.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0
 [0.5.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.5.0
 [0.4.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.3.0
