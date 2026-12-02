@@ -2,9 +2,13 @@ from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import render
 
+from servicos.models import Servico
+
 
 def home(request):
-    return render(request, "core/home.html")
+    """Tela inicial: proposta do sistema e alguns serviços em destaque (issue #88)."""
+    destaques = Servico.objects.disponiveis().select_related("barbeiro__usuario").order_by("nome", "pk")[:3]
+    return render(request, "core/home.html", {"destaques": destaques})
 
 
 def saude(request):
