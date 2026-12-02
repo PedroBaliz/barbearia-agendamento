@@ -50,7 +50,7 @@ A demo usa a **v1.1.0**, com a identidade Corte Logo. As telas mudaram em relaç
 
 **Se o tempo apertar:** pule o passo 7 e diga a frase dele no passo 6.
 
-**Plano B (risco R5):** o Bootstrap, a fonte e o CSS são servidos pelo próprio site, sem CDN, então a demo local funciona mesmo sem internet externa. Se a Vercel falhar, rodar local (`python src/manage.py runserver`, PostgreSQL local com dados de demonstração preparados antes) ou mostrar o vídeo gravado. **Gravar o vídeo da v1.1.0 até 05/12**, seguindo esta tabela.
+**Plano B (risco R5):** o Bootstrap, a fonte e o CSS são servidos pelo próprio site, sem CDN, então a demo local funciona mesmo sem internet externa. Se a Vercel falhar, rodar local (`python src/manage.py runserver`, PostgreSQL local com dados de demonstração preparados antes). **Não haverá vídeo** (decisão de 02/12): a apresentação é ao vivo na sala, e o plano B é a demo local, **ensaiada na véspera** no notebook que vai para a sala.
 
 ## Perguntas prováveis e quem precisa saber responder
 
@@ -71,7 +71,7 @@ Todos devem saber todas. A coluna "Base" aponta onde está a resposta preparada.
 | O RF11 saiu, mas agora tem um botão "Confirmar horário". Não é contraditório? | Não: o RF11 era o **barbeiro** confirmar depois (o cliente ficava sem resposta). O botão é o **cliente** revisar o que escolheu antes de gravar, uma prevenção de erro (Nielsen, *10 Usability Heuristics*, 1994, heurística 5). Ao confirmar, o horário já é dele (ADR 0006) |
 | Por que mudar o visual depois da entrega final? Isso não é mudança de escopo? | Não mudou requisito, URL nem dado: só a apresentação. Por isso é *minor* (v1.1.0), pelo Versionamento Semântico. Registrado no CHANGELOG e no A10 |
 | Como vocês decidiram as cores e garantiram que dá para ler? | Cores medidas na logo (`docs/marca/`); contraste conferido pelo nível AA da WCAG 2.1 (4,5:1 para texto). Por isso o texto dourado é mais escuro (`#8A6100`) e o botão dourado tem texto azul-marinho |
-| E se a internet da sala cair? | Risco R5: sem CDN, tudo é servido pelo próprio site; um teste garante que nenhuma página aponta para endereço externo. Mais o vídeo de reserva |
+| E se a internet da sala cair? | Risco R5: sem CDN, tudo é servido pelo próprio site; um teste garante que nenhuma página aponta para endereço externo. E a demo local, ensaiada na véspera |
 | E se fosse vender para várias barbearias? | Modelo de dados, decisão "Uma barbearia só": vira multi-tenant com uma tabela `barbearia` (trabalho futuro) |
 
 ## Checklist até 07/12
@@ -79,5 +79,5 @@ Todos devem saber todas. A coluna "Base" aponta onde está a resposta preparada.
 - [ ] **Lucas:** linha do tempo U1–U7 (Ficha 1) e fichas do Caderno de Dinâmicas (#32); A10 com as mudanças de 28/11, 30/11, 01/12 e 02/12 (troca de nome e o passo de confirmação no agendar da v1.1.0); aceite e lições (#40)
 - [ ] **Matheus:** roteiro de retomada (#39); revisar o UML atualizado (PR #79)
 - [x] **Pedro:** design publicado na v1.1.0 (02/12)
-- [ ] **Pedro:** vídeo de reserva da demo seguindo a tabela acima (até 05/12); dados de demonstração em produção preparados na véspera (bloqueio de almoço, cliente sem agendamento futuro)
+- [ ] **Pedro:** dados de demonstração preparados na véspera, em produção e no PostgreSQL local (bloqueio de almoço, cliente sem agendamento futuro); ensaiar a demo local (`runserver`) no notebook que vai para a sala
 - [ ] **Todos:** ler as notas DEC do MemorySmith e as 8 ADRs; ensaiar a demo da v1.1.0 (as telas mudaram); ensaio cruzado em 06/12 (#42), em que cada um apresenta a parte de outro
