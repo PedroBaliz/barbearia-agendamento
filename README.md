@@ -1,8 +1,10 @@
-# BarberBook
+# Corte Logo
+
+<p align="center"><img src="docs/marca/logo-corte-logo.jpeg" alt="Logo do Corte Logo" width="480"></p>
 
 Sistema web de agendamento para barbearias — Projeto Integrador Ciclo 2 de Engenharia de Software (CEUB, 2026/2).
 
-🌐 **Site:** <https://barberbook-br.vercel.app>
+🌐 **Site:** <https://corte-logo.vercel.app>
 
 ## Problema
 
@@ -81,6 +83,7 @@ Decisões de projeto e de escopo:
 - [Arquitetura e UML](docs/arquitetura/) — casos de uso, classes, arquitetura, sequência do agendamento e rastreabilidade
 - [Protótipo de interface](docs/prototipo/)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
+- [Marca Corte Logo](docs/marca/) — logo, cores e uso
 - [CHANGELOG](CHANGELOG.md)
 
 ## Como rodar

@@ -1,8 +1,8 @@
 # Iteração 1 – Jornada e planejamento
 
-**Projeto:** BarberBook · **Opção B** (projeto pessoal com problema real)
+**Projeto:** Corte Logo · **Opção B** (projeto pessoal com problema real)
 **Disciplina:** Engenharia de Software · CEUB · Turma B · 2026/2
-**Versão do repositório:** [`v0.1.0`](https://github.com/PedroBaliz/barberbook/releases/tag/v0.1.0)
+**Versão do repositório:** [`v0.1.0`](https://github.com/PedroBaliz/corte-logo/releases/tag/v0.1.0)
 **Critérios observados nesta iteração:** C1, C2, C3 e C6
 **Apresentação:** única, em 07/12/2026 (IT1, IT2 e IT3 juntas). Marcos internos: IT1 27/11 · IT2 03/12 · IT3 06/12
 
@@ -57,7 +57,7 @@ São 18 histórias de usuário, organizadas em 5 módulos (autenticação, agend
 | **Won't** | pagamento online, fila de espera, avaliação de barbeiros | — |
 
 - **Backlog:** [GitHub Projects](https://github.com/users/PedroBaliz/projects/3), com colunas Todo / In Progress / Done e um campo MoSCoW.
-- **Histórias:** [issues #1 a #18](https://github.com/PedroBaliz/barberbook/issues?q=is%3Aissue+label%3AMust%2CShould%2CCould).
+- **Histórias:** [issues #1 a #18](https://github.com/PedroBaliz/corte-logo/issues?q=is%3Aissue+label%3AMust%2CShould%2CCould).
 - **Critérios de aceitação:** cada issue tem de 3 a 5 critérios no formato *Dado / Quando / Então*, além das tabelas do banco que usa e do teste automatizado que vai cobri-la.
 
 Exemplo, RF06 (agendar horário):
@@ -121,7 +121,7 @@ Exemplo, RF06 (agendar horário):
 
 | O quê | Onde |
 |---|---|
-| Repositório | <https://github.com/PedroBaliz/barberbook> |
+| Repositório | <https://github.com/PedroBaliz/corte-logo> |
 | Estrutura | `docs/` (artefatos), `src/` (código, IT2), `tests/` (testes, IT2) |
 | Histórico | Commits e PRs por artefato, com merge commit preservando cada branch |
 | Versão desta entrega | Tag/release `v0.1.0` |

@@ -10,7 +10,7 @@ from django.urls import reverse
 def test_home_responde(cliente_web):
     resposta = cliente_web.get(reverse("home"), secure=True)
     assert resposta.status_code == 200
-    assert "BarberBook" in resposta.content.decode()
+    assert "Corte Logo" in resposta.content.decode()
 
 
 def test_home_e_responsiva(cliente_web):

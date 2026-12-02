@@ -1,6 +1,6 @@
 # Plano Simplificado de Gerenciamento (A01–A12)
 
-O plano completo está em [`Kit_Artefatos_GP_BarberBook.xlsx`](Kit_Artefatos_GP_BarberBook.xlsx): é o Kit de Artefatos do professor (v2.0), preenchido com os dados deste projeto. As fórmulas do kit foram mantidas (término, gráfico de barras, exposição dos riscos, RACI, PERT, EVM).
+O plano completo está em [`Kit_Artefatos_GP_CorteLogo.xlsx`](Kit_Artefatos_GP_CorteLogo.xlsx): é o Kit de Artefatos do professor (v2.0), preenchido com os dados deste projeto. As fórmulas do kit foram mantidas (término, gráfico de barras, exposição dos riscos, RACI, PERT, EVM).
 
 Esta página resume o plano para leitura rápida no GitHub. Base: SOMMERVILLE, *Engenharia de Software*, 10. ed., Parte 4 (cap. 22–25).
 
@@ -41,7 +41,7 @@ Esta página resume o plano para leitura rápida no GitHub. Base: SOMMERVILLE, *
 
 ```mermaid
 flowchart TD
-    P[BarberBook] --> G[1 Gestão]
+    P[Corte Logo] --> G[1 Gestão]
     P --> C[2 Concepção]
     P --> PS[3 Projeto do sistema]
     P --> CO[4 Construção]
@@ -94,7 +94,7 @@ O cronograma também está no [GitHub Projects](https://github.com/users/PedroBa
 
 # Aceite do Projeto (A11) e Lições Aprendidas (A12)
 
-* **Projeto:** BarberBook
+* **Projeto:** Corte Logo
 * **Pacote EAP (A03):** 1.4 | **Tarefa Cronograma (A04):** T
 * **Responsável (GP):** Lucas Agra
 * **Data de Fechamento (IT3):** 06/12/2026 · **Apresentação Única:** 07/12/2026

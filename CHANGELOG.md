@@ -6,11 +6,15 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 ### Alterado
 
-- **O projeto passou a se chamar BarberBook** em tudo, não só nas telas:
-  - repositório renomeado para `PedroBaliz/barberbook` (o endereço antigo redireciona);
-  - projeto da Vercel renomeado para `barberbook`;
-  - site no novo endereço <https://barberbook-br.vercel.app> (o antigo, `barbearia-agendamento-phi.vercel.app`, continua funcionando);
-  - documentação, `pyproject.toml` e kit de gestão (`Kit_Artefatos_GP_BarberBook.xlsx`) atualizados.
+- **O projeto passou a se chamar Corte Logo**, com logo nova (`docs/marca/`). Em 01/12 ele tinha virado BarberBook, e em 02/12 a equipe trocou de novo, junto com a logo:
+  - repositório renomeado para `PedroBaliz/corte-logo` (os endereços antigos, `barbearia-agendamento` e `barberbook`, redirecionam);
+  - projeto da Vercel renomeado para `corte-logo`;
+  - site no novo endereço <https://corte-logo.vercel.app> (os antigos, `barberbook-br.vercel.app` e `barbearia-agendamento-phi.vercel.app`, continuam funcionando);
+  - telas, documentação, `pyproject.toml` e kit de gestão (`Kit_Artefatos_GP_CorteLogo.xlsx`) atualizados.
+
+### Corrigido
+
+- A tela inicial não mostra mais "Em construção" nem os textos da v0.3.0 (#82).
 
 ## [1.0.0] – 2026-11-30 · Entrega final
 
@@ -109,7 +113,7 @@ Primeiros requisitos funcionais: os 4 Must de cadastro e acesso (RF01–RF04). C
 
 ## [0.2.0] – 2026-11-25 · Ambiente, CI e deploy
 
-Primeira versão com código: o ambiente completo, com o site no ar em <https://barberbook-br.vercel.app>. Guia: [docs/ambiente.md](docs/ambiente.md). Fecha a issue #34.
+Primeira versão com código: o ambiente completo, com o site no ar em <https://corte-logo.vercel.app>. Guia: [docs/ambiente.md](docs/ambiente.md). Fecha a issue #34.
 
 ### Adicionado
 
@@ -140,8 +144,8 @@ Primeira versão. Contém só documentação, sem código ainda. Resumo da fase:
 - Modelo de desenvolvimento: iterativo e incremental, Scrum enxuto + Kanban, Definição de Pronto.
 - Protótipo de interface (`docs/prototipo/`).
 
-[0.5.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.5.0
-[0.4.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.4.0
-[0.3.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.3.0
-[0.2.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.2.0
-[0.1.0]: https://github.com/PedroBaliz/barberbook/releases/tag/v0.1.0
+[0.5.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.5.0
+[0.4.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.4.0
+[0.3.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.3.0
+[0.2.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.2.0
+[0.1.0]: https://github.com/PedroBaliz/corte-logo/releases/tag/v0.1.0
