@@ -96,7 +96,14 @@ def painel_barbeiro(request):
     for agendamento in agendamentos:
         agendamento.cancelavel = agendamento.pode_cancelar(agora)
     bloqueios = list(bloqueios_do_dia(barbeiro, dia))
+    # Resumo de hoje no topo (issue #90), mesmo quando o barbeiro olha outro dia.
+    de_hoje = agendamentos if dia == hoje else list(agenda_do_dia(barbeiro, hoje))
+    ativos_hoje = [a for a in de_hoje if a.status in ("confirmado", "pendente")]
+    for item in agendamentos + bloqueios:
+        item.passou = item.fim <= agora
     contexto = {
+        "atendimentos_hoje": len(de_hoje),
+        "proximo_hoje": next((a for a in ativos_hoje if a.fim > agora), None),
         "hoje": hoje,
         "dia": dia,
         "anterior": dia - timedelta(days=1),

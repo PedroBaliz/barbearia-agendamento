@@ -2,11 +2,14 @@
 
 {% block titulo %}Minhas indisponibilidades · Corte Logo{% endblock %}
 
+{% block largura %}cl-medio{% endblock %}
+
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-1">Minhas indisponibilidades</h1>
+<p class="cl-sobretitulo">Painel</p>
+<h1 class="h2 mb-1">Minhas indisponibilidades</h1>
 <p class="text-secondary mb-3">Folga, almoço, compromisso: os clientes não veem esses horários para agendar.</p>
 
-<form method="post" class="bb-cartao p-4 mb-3" novalidate>
+<form method="post" class="bb-cartao p-3 p-sm-4 mb-3" novalidate>
   {% csrf_token %}
   <h2 class="h6 mb-3">Novo bloqueio</h2>
   {% if form.non_field_errors %}
@@ -24,16 +27,17 @@
   {% for campo in form %}
   {% include "partials/campo.html" %}
   {% endfor %}
-  <button type="submit" class="btn btn-bb w-100 py-2">Bloquear</button>
+  <button type="submit" class="btn btn-bb w-100">Bloquear</button>
 </form>
 
-<section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-bloqueios">
+<section class="bb-cartao p-3 p-sm-4 mb-3" aria-labelledby="titulo-bloqueios">
   <h2 class="h6 mb-3" id="titulo-bloqueios">Próximos bloqueios</h2>
   {% if bloqueios %}
-  <ul class="list-unstyled mb-0">
+  <ul class="list-unstyled mb-0 cl-lista-bloqueios">
     {% for bloqueio in bloqueios %}
-    <li class="border-top border-secondary-subtle py-2 d-flex justify-content-between align-items-center" data-bloqueio="{{ bloqueio.pk }}">
-      <div>
+    <li class="cl-bloqueio-item" data-bloqueio="{{ bloqueio.pk }}">
+      <span class="cl-bloqueio-marca" aria-hidden="true"></span>
+      <div class="min-w-0 flex-grow-1">
         <span class="fw-semibold">{{ bloqueio.inicio|date:"d/m H:i" }} até {% if bloqueio.inicio|date:"Ymd" == bloqueio.fim|date:"Ymd" %}{{ bloqueio.fim|date:"H:i" }}{% else %}{{ bloqueio.fim|date:"d/m H:i" }}{% endif %}</span>
         {% if bloqueio.motivo %}<p class="small text-secondary mb-0">{{ bloqueio.motivo }}</p>{% endif %}
       </div>
@@ -45,9 +49,9 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="text-secondary mb-0">Nenhum bloqueio futuro.</p>
+  <p class="cl-aviso-vazio mb-0">Nenhum bloqueio futuro.</p>
   {% endif %}
 </section>
 
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'painel_barbeiro' %}">Voltar para o painel</a>
+<a class="btn btn-outline-secondary w-100" href="{% url 'painel_barbeiro' %}">Voltar para o painel</a>
 {% endblock %}

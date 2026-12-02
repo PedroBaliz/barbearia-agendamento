@@ -3,14 +3,20 @@
 {% block titulo %}Cancelar agendamento · Corte Logo{% endblock %}
 
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-3">Cancelar este agendamento?</h1>
+<p class="cl-sobretitulo">Cancelar</p>
+<h1 class="h2 mb-3">Cancelar este agendamento?</h1>
 
-<div class="bb-cartao p-4 mb-3">
-  <h2 class="h5 mb-1">{{ agendamento.nome_do_cliente }}</h2>
-  <p class="text-secondary mb-0">
-    {{ agendamento.servico.nome }} · {{ agendamento.inicio|date:"l, d/m" }} às {{ agendamento.inicio|date:"H:i" }}
-  </p>
-  {% if agendamento.cliente_telefone %}<p class="text-secondary small mb-0">{{ agendamento.cliente_telefone }}</p>{% endif %}
+<div class="bb-cartao cl-agendamento cl-cancelar-alvo mb-3">
+  <div class="cl-data-bloco" aria-hidden="true">
+    <span class="cl-data-semana">{{ agendamento.inicio|date:"D" }}</span>
+    <span class="cl-data-dia">{{ agendamento.inicio|date:"d" }}</span>
+    <span class="cl-data-mes">{{ agendamento.inicio|date:"M" }}</span>
+  </div>
+  <div class="cl-agendamento-corpo">
+    <h2 class="h5 mb-1 cl-servico-nome">{{ agendamento.nome_do_cliente }}</h2>
+    <p class="mb-0">{{ agendamento.servico.nome }} · {{ agendamento.inicio|date:"l, d/m" }} às <strong>{{ agendamento.inicio|date:"H:i" }}</strong></p>
+    {% if agendamento.cliente_telefone %}<p class="text-secondary small mb-0">{{ agendamento.cliente_telefone }}</p>{% endif %}
+  </div>
 </div>
 
 <p class="text-secondary">
@@ -20,7 +26,7 @@
 
 <form method="post" class="mb-2">
   {% csrf_token %}
-  <button type="submit" class="btn btn-danger w-100 py-2">Sim, cancelar</button>
+  <button type="submit" class="btn btn-danger w-100">Sim, cancelar</button>
 </form>
-<a class="btn btn-outline-secondary w-100 py-2" href="{{ voltar }}">Não, manter agendamento</a>
+<a class="btn btn-outline-secondary w-100" href="{{ voltar }}">Não, manter agendamento</a>
 {% endblock %}

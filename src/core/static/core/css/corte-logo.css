@@ -487,3 +487,110 @@ a.text-bb { font-weight: 600; }
 }
 
 .cl-cancelar-alvo { border-color: #f1c6c6; }
+
+/* ======================================================================
+   Telas: painel do barbeiro (issue #90)
+   ====================================================================== */
+/* Resumo de hoje */
+.cl-resumo-dia { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+.cl-resumo-item {
+  display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  background: var(--cl-cartao); border: 1px solid var(--cl-borda); border-radius: 1rem; padding: 0.9rem 1.1rem;
+}
+.cl-resumo-numero { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--cl-marinho); font-variant-numeric: tabular-nums; }
+.cl-resumo-rotulo { font-size: 0.8rem; font-weight: 600; color: var(--cl-texto-2); }
+.cl-resumo-proximo { background: var(--cl-marinho); border-color: var(--cl-marinho); }
+.cl-resumo-proximo .cl-resumo-rotulo { color: #c5d3e3; }
+.cl-resumo-hora { font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cl-resumo-cliente { font-size: 0.875rem; color: #fff; }
+
+/* Barra de ações */
+.cl-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.25rem; }
+.cl-acao {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem;
+  padding: 0.6rem 0.75rem; border-radius: 0.85rem; border: 1px solid var(--cl-borda);
+  background: var(--cl-cartao); color: var(--cl-marinho); font-weight: 700; font-size: 0.9rem;
+  text-decoration: none; text-align: center;
+  transition: transform 160ms var(--cl-ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+.cl-acao:active { transform: scale(0.97); }
+.cl-acao svg { flex: none; }
+.cl-acao-principal { grid-column: 1 / -1; background: var(--cl-dourado); border-color: var(--cl-dourado); color: var(--cl-marinho); }
+@media (min-width: 576px) {
+  .cl-acoes { grid-template-columns: 1.4fr 1fr 1fr; }
+  .cl-acao-principal { grid-column: auto; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .cl-acao:not(.cl-acao-principal):hover { border-color: #c3cfdd; }
+  .cl-acao-principal:hover { background: #d99d1f; border-color: #d99d1f; }
+}
+
+/* Novidades */
+.cl-novidades {
+  background: var(--cl-dourado-suave); border: 1px solid #f0d79b; border-radius: 1rem;
+  padding: 1rem 1.1rem; margin-bottom: 1.25rem;
+}
+.cl-aviso { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.9rem; border-top: 1px solid #f0d79b; }
+.cl-aviso:first-child { border-top: 0; }
+
+/* Navegação entre dias */
+.cl-dia-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.cl-seta {
+  flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--cl-borda); color: var(--cl-marinho); background: var(--cl-cartao);
+  transition: transform 160ms var(--cl-ease-out), border-color 150ms ease;
+}
+.cl-seta:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .cl-seta:hover { border-color: var(--cl-marinho); } }
+
+/* Linha do tempo */
+.cl-linha-tempo { list-style: none; margin: 0; padding: 0; position: relative; }
+.cl-evento { position: relative; display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.75rem; padding: 0 0 0.75rem; }
+.cl-evento::before {
+  content: ""; position: absolute; left: 5.6rem; top: 0.35rem; bottom: -0.35rem; width: 2px;
+  margin-left: 0.3rem; background: var(--cl-borda);
+}
+.cl-evento:last-child::before { bottom: 0.75rem; }
+.cl-evento::after {
+  content: ""; position: absolute; left: 5.6rem; top: 0.35rem; width: 0.7rem; height: 0.7rem;
+  margin-left: calc(0.3rem - 0.25rem + 1px); border-radius: 50%; background: var(--cl-marinho); box-shadow: 0 0 0 3px var(--cl-cartao);
+}
+.cl-evento-hora { font-size: 0.85rem; font-weight: 700; color: var(--cl-marinho); font-variant-numeric: tabular-nums; padding-top: 0.1rem; white-space: nowrap; }
+.cl-evento-cartao {
+  margin-left: 1rem; min-width: 0; padding: 0.7rem 0.9rem; border-radius: 0.85rem;
+  border: 1px solid var(--cl-borda); background: var(--cl-cartao);
+}
+.cl-evento-cancelar { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: #a32121; }
+.cl-evento.passou .cl-evento-cartao { background: var(--cl-fundo); }
+.cl-evento.passou .cl-evento-hora, .cl-evento.passou .cl-evento-cartao { opacity: 0.7; }
+.cl-evento.passou::after { background: #9aa6b5; }
+
+/* Bloqueio destacado: listras, para não ser confundido com horário livre */
+.cl-evento-bloqueio::after { background: #a32121; }
+.cl-evento-bloqueio .cl-evento-cartao, .cl-bloqueio-marca {
+  background: repeating-linear-gradient(135deg, #fbe9e9 0 8px, #fff5f5 8px 16px);
+  border-color: #f1c6c6; color: #7a1a1a;
+}
+@media (max-width: 400px) {
+  .cl-evento { grid-template-columns: 4.6rem 1fr; }
+  .cl-evento::before, .cl-evento::after { left: 4.6rem; }
+  .cl-evento-hora { font-size: 0.78rem; }
+}
+
+/* Lista de bloqueios */
+.cl-bloqueio-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0; border-top: 1px solid var(--cl-borda); }
+.cl-bloqueio-item:first-child { border-top: 0; }
+.cl-bloqueio-marca { flex: none; width: 0.6rem; align-self: stretch; border-radius: 999px; border: 1px solid #f1c6c6; }
+
+/* Horários do agendar para cliente (radio com btn-check) */
+.cl-horario-btn {
+  display: flex; align-items: center; justify-content: center; min-height: 2.75rem; margin: 0; cursor: pointer;
+  border: 1px solid var(--cl-borda); border-radius: 0.75rem; background: var(--cl-cartao);
+  font-weight: 700; font-variant-numeric: tabular-nums; color: var(--cl-marinho);
+  transition: transform 160ms var(--cl-ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.cl-horario-btn:active { transform: scale(0.96); }
+.btn-check:checked + .cl-horario-btn { background: var(--cl-marinho); border-color: var(--cl-marinho); color: #fff; }
+.btn-check:focus-visible + .cl-horario-btn { outline: 3px solid var(--cl-dourado); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .btn-check:not(:checked) + .cl-horario-btn:hover { border-color: var(--cl-marinho); } }
