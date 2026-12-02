@@ -2,16 +2,19 @@
 
 {% block titulo %}Agendar para um cliente · Corte Logo{% endblock %}
 
+{% block largura %}cl-medio{% endblock %}
+
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-1">Agendar para um cliente</h1>
+<p class="cl-sobretitulo">Painel</p>
+<h1 class="h2 mb-1">Agendar para um cliente</h1>
 <p class="text-secondary mb-3">Para quem pediu por mensagem ou no balcão.</p>
 
 {% if not servicos %}
-<div class="bb-cartao p-4 mb-3">
+<div class="bb-cartao p-3 p-sm-4 mb-3">
   <p class="text-secondary mb-0">Você ainda não tem serviço ativo. Cadastre um em "Meus serviços" para poder agendar.</p>
 </div>
 {% else %}
-<form method="get" class="bb-cartao p-4 mb-3">
+<form method="get" class="bb-cartao p-3 p-sm-4 mb-3">
   <label class="form-label" for="servico">Serviço</label>
   <select class="form-select mb-3" id="servico" name="servico">
     {% for opcao in servicos %}
@@ -26,36 +29,37 @@
 </form>
 
 {% if data < hoje %}
-<div class="bb-cartao p-4 mb-3"><p class="text-secondary mb-0">Escolha uma data a partir de hoje.</p></div>
+<div class="bb-cartao p-3 p-sm-4 mb-3"><p class="cl-aviso-vazio mb-0">Escolha uma data a partir de hoje.</p></div>
 {% elif fechado %}
-<div class="bb-cartao p-4 mb-3"><p class="text-secondary mb-0">Barbearia fechada neste dia.</p></div>
+<div class="bb-cartao p-3 p-sm-4 mb-3"><p class="cl-aviso-vazio mb-0">Barbearia fechada neste dia.</p></div>
 {% elif not horarios %}
-<div class="bb-cartao p-4 mb-3"><p class="text-secondary mb-0">Nenhum horário livre nesta data. Tente outro dia.</p></div>
+<div class="bb-cartao p-3 p-sm-4 mb-3"><p class="cl-aviso-vazio mb-0">Nenhum horário livre nesta data. Tente outro dia.</p></div>
 {% else %}
-<form method="post" class="bb-cartao p-4 mb-3" novalidate>
+<form method="post" class="bb-cartao p-3 p-sm-4 mb-3" novalidate>
   {% csrf_token %}
   <input type="hidden" name="servico" value="{{ servico.pk }}">
   <fieldset class="mb-3">
-    <legend class="h6">Horários livres em {{ data|date:"l, d/m" }}</legend>
-    <div class="d-flex flex-wrap gap-2" data-horarios>
+    <legend class="h6 mb-3">Horários livres em {{ data|date:"l, d/m" }}</legend>
+    <div class="cl-horarios" data-horarios>
       {% for horario in horarios %}
       {% with valor=horario|date:'Y-m-d\TH:i' %}
       <input type="radio" class="btn-check" name="inicio" id="h{{ forloop.counter }}" value="{{ valor }}" autocomplete="off"
              {% if escolhido and escolhido|date:'Y-m-d\TH:i' == valor %}checked{% endif %}>
-      <label class="btn btn-outline-primary btn-sm" for="h{{ forloop.counter }}" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</label>
+      <label class="cl-horario-btn" for="h{{ forloop.counter }}" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</label>
       {% endwith %}
       {% endfor %}
     </div>
   </fieldset>
 
-  <h2 class="h6">Cliente</h2>
+  <h2 class="h6 mb-1">Cliente</h2>
+  <p class="small text-secondary">Nome e telefone de quem pediu por mensagem, ou o e-mail da conta, se ele tiver.</p>
   {% for campo in form %}
   {% include "partials/campo.html" %}
   {% endfor %}
-  <button type="submit" class="btn btn-bb w-100 py-2">Agendar</button>
+  <button type="submit" class="btn btn-bb w-100">Agendar</button>
 </form>
 {% endif %}
 {% endif %}
 
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'painel_barbeiro' %}?data={{ data|date:'Y-m-d' }}">Voltar para a agenda</a>
+<a class="btn btn-outline-secondary w-100" href="{% url 'painel_barbeiro' %}?data={{ data|date:'Y-m-d' }}">Voltar para a agenda</a>
 {% endblock %}

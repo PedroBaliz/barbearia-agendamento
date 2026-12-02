@@ -1,82 +1,121 @@
 {% extends "base.html" %}
 
 {% block titulo %}Meu painel · Corte Logo{% endblock %}
+{% block largura %}cl-medio{% endblock %}
 
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-0">Olá, {{ user.nome }}</h1>
-<p class="text-bb mb-4">{{ user.barbeiro.especialidade }}</p>
+<header class="mb-3">
+  <p class="cl-sobretitulo">{{ user.barbeiro.especialidade }}</p>
+  <h1 class="h2 mb-0">Olá, {{ user.nome }}</h1>
+</header>
+
+<section class="cl-resumo-dia" aria-label="Resumo de hoje">
+  <div class="cl-resumo-item">
+    <span class="cl-resumo-numero">{{ atendimentos_hoje }}</span>
+    <span class="cl-resumo-rotulo">atendimento{{ atendimentos_hoje|pluralize }} hoje</span>
+  </div>
+  <div class="cl-resumo-item cl-resumo-proximo">
+    {% if proximo_hoje %}
+    <span class="cl-resumo-rotulo">Próximo</span>
+    <span class="cl-resumo-hora">{{ proximo_hoje.inicio|date:"H:i" }}</span>
+    <span class="cl-resumo-cliente text-truncate">{{ proximo_hoje.nome_do_cliente }} · {{ proximo_hoje.servico.nome }}</span>
+    {% else %}
+    <span class="cl-resumo-rotulo">Próximo</span>
+    <span class="cl-resumo-cliente">Nenhum atendimento pela frente hoje.</span>
+    {% endif %}
+  </div>
+</section>
+
+<nav class="cl-acoes" aria-label="Ações rápidas">
+  <a class="cl-acao cl-acao-principal" href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Agendar para um cliente
+  </a>
+  <a class="cl-acao" href="{% url 'bloqueios' %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+    Bloquear horário
+  </a>
+  <a class="cl-acao" href="{% url 'meus_servicos' %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg>
+    Meus serviços
+  </a>
+</nav>
 
 {% if avisos %}
-<section class="bb-cartao p-4 mb-3 border border-warning" aria-labelledby="titulo-avisos" data-avisos>
-  <h2 class="h6 mb-2" id="titulo-avisos">Novidades ({{ avisos|length }})</h2>
-  <ul class="list-unstyled mb-3">
+<section class="cl-novidades" aria-labelledby="titulo-avisos" data-avisos>
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h6 mb-0" id="titulo-avisos">Novidades ({{ avisos|length }})</h2>
+    <form method="post" action="{% url 'avisos_vistos' %}" class="m-0">
+      {% csrf_token %}
+      {% for aviso in avisos %}<input type="hidden" name="agendamento" value="{{ aviso.pk }}">{% endfor %}
+      <button type="submit" class="btn btn-outline-warning btn-sm">Entendi</button>
+    </form>
+  </div>
+  <ul class="list-unstyled mb-0">
     {% for aviso in avisos %}
-    <li class="small py-1" data-aviso="{{ aviso.pk }}">
-      {% if aviso.status == "cancelado" %}<span class="badge text-bg-secondary">Cancelou</span>{% else %}<span class="badge text-bg-warning">Novo</span>{% endif %}
-      <a class="text-reset" href="?data={{ aviso.inicio|date:'Y-m-d' }}">{{ aviso.inicio|date:"d/m" }} às {{ aviso.inicio|date:"H:i" }}</a>
-      · {{ aviso.nome_do_cliente }} · {{ aviso.servico.nome }}
+    <li class="cl-aviso" data-aviso="{{ aviso.pk }}">
+      {% if aviso.status == "cancelado" %}<span class="cl-status cl-status-cancelado cl-status-pelo-barbeiro">Cancelou</span>{% else %}<span class="cl-status cl-status-confirmado">Novo</span>{% endif %}
+      <span class="min-w-0">
+        <a class="fw-semibold" href="?data={{ aviso.inicio|date:'Y-m-d' }}">{{ aviso.inicio|date:"d/m" }} às {{ aviso.inicio|date:"H:i" }}</a>
+        <span class="text-secondary">· {{ aviso.nome_do_cliente }} · {{ aviso.servico.nome }}</span>
+      </span>
     </li>
     {% endfor %}
   </ul>
-  <form method="post" action="{% url 'avisos_vistos' %}">
-    {% csrf_token %}
-    {% for aviso in avisos %}<input type="hidden" name="agendamento" value="{{ aviso.pk }}">{% endfor %}
-    <button type="submit" class="btn btn-outline-warning btn-sm">Entendi</button>
-  </form>
 </section>
 {% endif %}
 
-<section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-agenda">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <a class="btn btn-outline-secondary btn-sm" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹</a>
-    <div class="text-center">
+<section class="bb-cartao p-3 p-sm-4 mb-3" aria-labelledby="titulo-agenda">
+  <div class="cl-dia-nav">
+    <a class="cl-seta" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="text-center min-w-0">
       <h2 class="h5 mb-0" id="titulo-agenda">Agenda do dia</h2>
       <p class="text-secondary small mb-0">{% if dia == hoje %}Hoje, {% endif %}{{ dia|date:"l, d \d\e F" }}</p>
     </div>
-    <a class="btn btn-outline-secondary btn-sm" href="?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">›</a>
+    <a class="cl-seta" href="?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
   </div>
+  {% if dia != hoje %}
+  <p class="text-center mb-3"><a class="small fw-semibold" href="{% url 'painel_barbeiro' %}">Voltar para hoje</a></p>
+  {% endif %}
 
   {% if itens %}
   {% if agendamentos %}<p class="small text-secondary mb-2">{{ agendamentos|length }} agendamento{{ agendamentos|length|pluralize }}</p>{% endif %}
-  <ol class="list-unstyled mb-0">
+  <ol class="cl-linha-tempo">
     {% for item in itens %}
     {% if item.servico_id %}
-    <li class="border-top border-secondary-subtle py-2" data-agendamento="{{ item.pk }}">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <span class="fw-semibold">{{ item.inicio|date:"H:i" }}–{{ item.fim|date:"H:i" }}</span>
-          <p class="small mb-0">{{ item.nome_do_cliente }} · {{ item.servico.nome }}</p>
-          {% if item.cliente_telefone %}<p class="small text-secondary mb-0">{{ item.cliente_telefone }}</p>{% endif %}
+    <li class="cl-evento{% if item.passou %} passou{% endif %}" data-agendamento="{{ item.pk }}">
+      <span class="cl-evento-hora">{{ item.inicio|date:"H:i" }}–{{ item.fim|date:"H:i" }}</span>
+      <div class="cl-evento-cartao">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div class="min-w-0">
+            <p class="fw-semibold mb-0 cl-servico-nome">{{ item.nome_do_cliente }} · {{ item.servico.nome }}</p>
+            {% if item.cliente_telefone %}<p class="small text-secondary mb-0">{{ item.cliente_telefone }}</p>{% endif %}
+          </div>
+          <span class="cl-status cl-status-{{ item.status }}">{{ item.get_status_display }}</span>
         </div>
-        <div class="text-end">
-          <span class="badge {% if item.status == 'confirmado' %}text-bg-success{% elif item.status == 'pendente' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ item.get_status_display }}</span>
-          {% if item.cancelavel %}<a class="d-block small text-danger mt-1" href="{% url 'cancelar_como_barbeiro' item.pk %}">Cancelar</a>{% endif %}
-        </div>
+        {% if item.cancelavel %}<a class="cl-evento-cancelar" href="{% url 'cancelar_como_barbeiro' item.pk %}">Cancelar</a>{% endif %}
       </div>
     </li>
     {% else %}
-    <li class="border-top border-secondary-subtle py-2 text-secondary" data-bloqueio="{{ item.pk }}">
-      <span class="fw-semibold">{% if item.inicio|date:"Ymd" == dia|date:"Ymd" %}{{ item.inicio|date:"H:i" }}{% else %}00:00{% endif %}–{% if item.fim|date:"Ymd" == dia|date:"Ymd" %}{{ item.fim|date:"H:i" }}{% else %}24:00{% endif %}</span>
-      <p class="small mb-0">Bloqueado{% if item.motivo %} · {{ item.motivo }}{% endif %}</p>
+    <li class="cl-evento cl-evento-bloqueio{% if item.passou %} passou{% endif %}" data-bloqueio="{{ item.pk }}">
+      <span class="cl-evento-hora">{% if item.inicio|date:"Ymd" == dia|date:"Ymd" %}{{ item.inicio|date:"H:i" }}{% else %}00:00{% endif %}–{% if item.fim|date:"Ymd" == dia|date:"Ymd" %}{{ item.fim|date:"H:i" }}{% else %}24:00{% endif %}</span>
+      <div class="cl-evento-cartao">
+        <p class="fw-semibold mb-0">Bloqueado{% if item.motivo %} · {{ item.motivo }}{% endif %}</p>
+      </div>
     </li>
     {% endif %}
     {% endfor %}
   </ol>
   {% else %}
-  <p class="text-secondary mb-0">Nenhum agendamento neste dia.</p>
-  {% endif %}
-
-  {% if dia != hoje %}
-  <a class="btn btn-link btn-sm text-bb px-0 mt-2" href="{% url 'painel_barbeiro' %}">Voltar para hoje</a>
+  <div class="cl-vazio py-4">
+    <span class="cl-vazio-icone" aria-hidden="true">✂</span>
+    <p class="fw-semibold mb-1">Nenhum agendamento neste dia.</p>
+    <p class="small text-secondary mb-0"><a href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">Agendar para um cliente</a> que pediu por mensagem.</p>
+  </div>
   {% endif %}
 </section>
-
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'agendar_para_cliente' %}?data={{ dia|date:'Y-m-d' }}">Agendar para um cliente</a>
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'bloqueios' %}">Minhas indisponibilidades</a>
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'meus_servicos' %}">Meus serviços</a>
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'minha_conta' %}">Minha conta</a>
-<form method="post" action="{% url 'sair' %}">
-  {% csrf_token %}
-  <button type="submit" class="btn btn-link text-secondary w-100">Sair</button>
-</form>
 {% endblock %}
