@@ -4,7 +4,7 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 ## [Não lançado]
 
-## [1.1.0] – 2026-12-02 · Design Corte Logo
+## [1.1.0] – 2026-12-02 · Identidade e experiência
 
 Novo nome, logo nova e todas as telas principais redesenhadas com a identidade da marca, **sem mudar o escopo**: os requisitos, as URLs e os dados continuam os mesmos da v1.0.0. É *minor* (e não *patch*) porque traz funcionalidade nova para quem usa: resumo e ações no painel, atalhos por perfil, confirmação antes de gravar o horário. Fecha as issues #82, #87, #88, #89 e #90.
 
@@ -36,7 +36,7 @@ Novo nome, logo nova e todas as telas principais redesenhadas com a identidade d
 - A tela inicial não mostra mais "Em construção" nem os textos da v0.3.0 (#82).
 - A seta de "próximo dia" do painel foi conferida: navega corretamente, e agora há um teste que segue o link (#90).
 
-## [1.0.0] – 2026-11-30 · Entrega final
+## [1.0.0] – 2026-11-30 · MVP
 
 Fecha o escopo do MVP. Os 11 Must já estavam prontos desde a v0.5.0; esta versão entrega os Should restantes, ajusta o escopo depois de testar o sistema rodando e registra as decisões em ADRs. Fecha as issues #8, #10, #15, #16, #17, #67 e #71. O #11 foi retirado do escopo.
 

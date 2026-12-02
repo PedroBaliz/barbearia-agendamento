@@ -7,7 +7,7 @@
 - a nota é dada na defesa, considerando a evolução nas três iterações;
 - a defesa tem ênfase no **C8**: **todos respondem sobre qualquer parte** e justificam as decisões **citando autor e obra**.
 
-**Site:** <https://corte-logo.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/corte-logo> · **Releases:** [v1.0.0 · Entrega final](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0) (escopo) e [v1.1.0 · Design Corte Logo](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.1.0) (identidade visual, versão da demo)
+**Site:** <https://corte-logo.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/corte-logo> · **Releases:** [v1.0.0 · MVP](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0) (escopo) e [v1.1.0 · Identidade e experiência](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.1.0) (identidade visual, versão da demo)
 
 ## Estrutura (18 minutos)
 
