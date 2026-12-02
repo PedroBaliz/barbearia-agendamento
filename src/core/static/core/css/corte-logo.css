@@ -243,3 +243,121 @@ a.text-bb { font-weight: 600; }
   .btn { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
   .btn:active:not(:disabled):not(.disabled) { transform: none; }
 }
+
+/* ======================================================================
+   Telas: início e vitrine (issue #88)
+   ====================================================================== */
+.cl-sobretitulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cl-dourado-texto);
+  margin-bottom: 0.4rem;
+}
+
+/* Chamada principal do visitante */
+.cl-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.5rem 0 2.5rem;
+}
+.cl-hero-logo { order: -1; text-align: center; }
+.cl-hero-logo img { width: min(240px, 60vw); height: auto; }
+.cl-hero-titulo {
+  font-size: clamp(1.9rem, 1.2rem + 3vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--cl-marinho);
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+.cl-hero-sub { font-size: 1.075rem; line-height: 1.6; color: var(--cl-texto-2); max-width: 34rem; margin-bottom: 1.5rem; }
+.cl-hero-acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 575.98px) { .cl-hero-acoes .btn { width: 100%; } }
+@media (min-width: 768px) {
+  .cl-hero { grid-template-columns: 1.15fr 0.85fr; gap: 3rem; padding: 2rem 0 3.5rem; }
+  .cl-hero-logo { order: 0; }
+  .cl-hero-logo img { width: 100%; max-width: 380px; }
+}
+
+/* Como funciona */
+.cl-passos { margin-bottom: 2.75rem; }
+.cl-passos-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.cl-passos-lista li {
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  background: var(--cl-cartao); border: 1px solid var(--cl-borda); border-radius: 1rem; padding: 1rem 1.1rem;
+}
+.cl-passo-num {
+  flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cl-dourado-suave); color: var(--cl-dourado-texto); font-weight: 800;
+}
+@media (min-width: 768px) { .cl-passos-lista { grid-template-columns: repeat(3, 1fr); } }
+
+/* Boas-vindas e atalhos de quem está logado */
+.cl-boas-vindas {
+  display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+  background: linear-gradient(135deg, var(--cl-cartao) 55%, var(--cl-dourado-suave));
+  border: 1px solid var(--cl-borda); border-radius: 1.25rem;
+  padding: 1.5rem; margin-bottom: 1.25rem;
+}
+.cl-atalhos { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+@media (min-width: 576px) { .cl-atalhos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .cl-atalhos { grid-template-columns: repeat(3, 1fr); } }
+.cl-atalho {
+  display: flex; flex-direction: column; gap: 0.2rem;
+  background: var(--cl-cartao); border: 1px solid var(--cl-borda); border-radius: 1rem;
+  padding: 1rem 1.1rem; text-decoration: none; color: var(--cl-texto);
+  transition: transform 160ms var(--cl-ease-out), border-color 150ms ease, box-shadow 150ms ease;
+}
+.cl-atalho:active { transform: scale(0.98); }
+.cl-atalho-titulo { font-weight: 700; color: var(--cl-marinho); }
+.cl-atalho-texto { font-size: 0.875rem; color: var(--cl-texto-2); }
+.cl-atalho-principal { background: var(--cl-marinho); border-color: var(--cl-marinho); }
+.cl-atalho-principal .cl-atalho-titulo { color: #fff; }
+.cl-atalho-principal .cl-atalho-texto { color: #c5d3e3; }
+@media (hover: hover) and (pointer: fine) {
+  .cl-atalho:hover { border-color: #c3cfdd; box-shadow: 0 6px 18px rgba(11, 42, 74, 0.08); }
+  .cl-atalho-principal:hover { border-color: var(--cl-marinho-escuro); background: var(--cl-marinho-escuro); }
+}
+
+/* Vitrine */
+.cl-cabecalho {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 1rem 2rem; margin-bottom: 1.5rem;
+}
+.cl-filtro { min-width: min(100%, 320px); }
+.cl-grade-servicos { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 640px) { .cl-grade-servicos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .cl-grade-servicos { grid-template-columns: repeat(3, 1fr); } }
+
+.cl-servico { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.15rem; }
+.cl-servico-nome { overflow-wrap: anywhere; line-height: 1.3; }
+.cl-preco { flex: none; font-weight: 800; color: var(--cl-marinho); white-space: nowrap; }
+.cl-servico-descricao {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cl-servico-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-width: 0; }
+.cl-barbeiro { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.875rem; font-weight: 600; color: var(--cl-texto-2); }
+.cl-avatar {
+  flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cl-marinho-suave); color: var(--cl-marinho); font-size: 0.8rem; font-weight: 800;
+}
+.cl-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.8rem; font-weight: 600; color: var(--cl-marinho);
+  background: var(--cl-marinho-suave); border-radius: 999px; padding: 0.2rem 0.6rem;
+}
+
+/* Estado vazio */
+.cl-vazio { text-align: center; padding: 2.5rem 1.5rem; }
+.cl-vazio-icone {
+  display: inline-flex; width: 3rem; height: 3rem; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--cl-dourado-suave); color: var(--cl-dourado-texto);
+  font-size: 1.4rem; margin-bottom: 0.75rem;
+}

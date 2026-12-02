@@ -1,49 +1,82 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block largura %}cl-largo{% endblock %}
+
 {% block conteudo %}
-<div class="text-center mb-4">
-  <span class="bb-logo"><img src="{% static 'core/marca/simbolo.png' %}" alt="" width="72" height="72"></span>
-  <h1 class="h2 fw-bold mt-3 mb-0">Corte Logo</h1>
-  <p class="text-secondary">Agende seu estilo</p>
-</div>
-
 {% if user.is_authenticated %}
-<div class="bb-cartao p-4 mb-3">
-  <h2 class="h5 mb-2">Olá, {{ user.nome }}!</h2>
-  <p class="text-secondary mb-0">
-    {% if user.barbeiro_ativo %}Sua agenda do dia e as novidades dos clientes estão no seu painel.{% elif user.eh_cliente %}Escolha um serviço, veja os horários livres e agende em poucos toques.{% else %}Bem-vindo ao Corte Logo.{% endif %}
-  </p>
-</div>
+<section class="cl-boas-vindas">
+  <div class="cl-boas-vindas-texto">
+    <p class="cl-sobretitulo">{% if user.barbeiro_ativo %}Barbeiro{% elif user.eh_admin %}Administração{% else %}Sua conta{% endif %}</p>
+    <h1 class="h2 mb-2">Olá, {{ user.nome }}!</h1>
+    <p class="text-secondary mb-0">
+      {% if user.barbeiro_ativo %}Sua agenda do dia e as novidades dos clientes estão no seu painel.{% elif user.eh_cliente %}Escolha um serviço, veja os horários livres e agende em poucos toques.{% else %}Bem-vindo ao Corte Logo.{% endif %}
+    </p>
+  </div>
+  <img class="cl-boas-vindas-simbolo d-none d-sm-block" src="{% static 'core/marca/simbolo.png' %}" alt="" width="88" height="88">
+</section>
 
-{% if user.barbeiro_ativo %}
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'painel_barbeiro' %}">Meu painel</a>
-{% endif %}
-{% if user.eh_cliente %}
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'meus_agendamentos' %}">Meus agendamentos</a>
-{% endif %}
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'lista_servicos' %}">Ver serviços</a>
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'minha_conta' %}">Minha conta</a>
-{% if user.eh_admin %}
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'horario_funcionamento' %}">Horário de funcionamento</a>
-{% endif %}
-{% if user.is_staff %}
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'admin:index' %}">Painel administrativo</a>
-{% endif %}
-<form method="post" action="{% url 'sair' %}">
-  {% csrf_token %}
-  <button type="submit" class="btn btn-link text-secondary w-100">Sair</button>
-</form>
+<nav class="cl-atalhos" aria-label="Atalhos">
+  {% if user.barbeiro_ativo %}
+  <a class="cl-atalho cl-atalho-principal" href="{% url 'painel_barbeiro' %}"><span class="cl-atalho-titulo">Meu painel</span><span class="cl-atalho-texto">Agenda do dia e novidades</span></a>
+  <a class="cl-atalho" href="{% url 'agendar_para_cliente' %}"><span class="cl-atalho-titulo">Agendar para um cliente</span><span class="cl-atalho-texto">Pedido por mensagem, com ou sem conta</span></a>
+  <a class="cl-atalho" href="{% url 'bloqueios' %}"><span class="cl-atalho-titulo">Indisponibilidades</span><span class="cl-atalho-texto">Bloqueie horários em que não atende</span></a>
+  <a class="cl-atalho" href="{% url 'meus_servicos' %}"><span class="cl-atalho-titulo">Meus serviços</span><span class="cl-atalho-texto">Preços e durações</span></a>
+  {% endif %}
+  {% if user.eh_cliente %}
+  <a class="cl-atalho cl-atalho-principal" href="{% url 'lista_servicos' %}"><span class="cl-atalho-titulo">Agendar horário</span><span class="cl-atalho-texto">Escolha o serviço e o horário livre</span></a>
+  <a class="cl-atalho" href="{% url 'meus_agendamentos' %}"><span class="cl-atalho-titulo">Meus agendamentos</span><span class="cl-atalho-texto">Próximos e anteriores</span></a>
+  {% endif %}
+  {% if user.eh_admin %}
+  <a class="cl-atalho cl-atalho-principal" href="{% url 'horario_funcionamento' %}"><span class="cl-atalho-titulo">Horário de funcionamento</span><span class="cl-atalho-texto">Dias e horários da barbearia</span></a>
+  {% endif %}
+  {% if user.is_staff %}
+  <a class="cl-atalho" href="{% url 'admin:index' %}"><span class="cl-atalho-titulo">Painel administrativo</span><span class="cl-atalho-texto">Barbeiros e todos os agendamentos</span></a>
+  {% endif %}
+  {% if not user.eh_cliente and not user.barbeiro_ativo %}
+  <a class="cl-atalho" href="{% url 'lista_servicos' %}"><span class="cl-atalho-titulo">Ver serviços</span><span class="cl-atalho-texto">A vitrine pública</span></a>
+  {% endif %}
+  <a class="cl-atalho" href="{% url 'minha_conta' %}"><span class="cl-atalho-titulo">Minha conta</span><span class="cl-atalho-texto">Seus dados de acesso</span></a>
+</nav>
+
 {% else %}
-<div class="bb-cartao p-4 mb-3">
-  <h2 class="h5 mb-2">Agende seu horário sem mensagem nem espera</h2>
-  <p class="text-secondary mb-0">
-    Veja os serviços e os horários livres de cada barbeiro e reserve na hora. O horário já fica confirmado.
-  </p>
-</div>
+<section class="cl-hero">
+  <div class="cl-hero-texto">
+    <p class="cl-sobretitulo">Agendamento de barbearia</p>
+    <h1 class="cl-hero-titulo">Agende seu horário sem mensagem nem espera</h1>
+    <p class="cl-hero-sub">Veja os serviços e os horários livres de cada barbeiro e reserve na hora. O horário já fica confirmado.</p>
+    <div class="cl-hero-acoes">
+      <a class="btn btn-bb btn-lg px-4" href="{% url 'lista_servicos' %}">Ver serviços e agendar</a>
+      <a class="btn btn-outline-secondary btn-lg px-4" href="{% url 'cadastro' %}">Criar conta</a>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">Já tem conta? <a class="text-bb" href="{% url 'entrar' %}">Entrar</a></p>
+  </div>
+  <div class="cl-hero-logo">
+    <img src="{% static 'core/marca/logo.png' %}" alt="Logo do Corte Logo: calendário com tesoura e visto" width="616" height="435">
+  </div>
+</section>
 
-<a class="btn btn-bb w-100 py-2 mb-2" href="{% url 'lista_servicos' %}">Ver serviços</a>
-<a class="btn btn-outline-secondary w-100 py-2 mb-2" href="{% url 'entrar' %}">Entrar</a>
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'cadastro' %}">Criar conta</a>
+<section class="cl-passos" aria-labelledby="como-funciona">
+  <h2 id="como-funciona" class="h4 mb-3">Como funciona</h2>
+  <ol class="cl-passos-lista">
+    <li><span class="cl-passo-num">1</span><div><strong>Escolha o serviço</strong><p class="small text-secondary mb-0">Corte, barba e o que mais a barbearia oferece, com preço e duração.</p></div></li>
+    <li><span class="cl-passo-num">2</span><div><strong>Veja os horários livres</strong><p class="small text-secondary mb-0">Só aparece o que cabe na agenda do barbeiro, sem conflito.</p></div></li>
+    <li><span class="cl-passo-num">3</span><div><strong>Pronto, confirmado</strong><p class="small text-secondary mb-0">Um toque e o horário é seu. Precisa desmarcar? Cancele pelo site.</p></div></li>
+  </ol>
+</section>
+
+{% if destaques %}
+<section aria-labelledby="destaques">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 id="destaques" class="h4 mb-0">Serviços</h2>
+    <a class="small fw-semibold" href="{% url 'lista_servicos' %}">Ver todos</a>
+  </div>
+  <div class="cl-grade-servicos">
+    {% for servico in destaques %}
+    {% include "servicos/_cartao_servico.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}
