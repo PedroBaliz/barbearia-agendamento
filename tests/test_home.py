@@ -40,4 +40,4 @@ def test_home_do_barbeiro(cliente_https):
 
 def test_home_do_admin(cliente_https):
     cliente_https.force_login(Usuario.objects.create_superuser(email="admin@exemplo.com", password="x", nome="Admin"))
-    assert "Bem-vindo ao BarberBook." in cliente_https.get(HOME).content.decode()
+    assert "Bem-vindo ao Corte Logo." in cliente_https.get(HOME).content.decode()

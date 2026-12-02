@@ -4,7 +4,7 @@ Protótipo de alta fidelidade das telas principais, feito no Figma para celular 
 
 **Figma:** <https://www.figma.com/design/ZZWuGeh6vUCyO3zgZYJ0MD>
 
-No protótipo, o produto aparece com o nome **BarberBook**, que desde 01/12 é também o nome oficial do sistema e do repositório (antes, "BarberBook").
+No protótipo, o produto aparece com o nome **BarberBook**, usado entre 01/12 e 02/12. Desde 02/12 o nome oficial do sistema e do repositório é **Corte Logo** (veja [`docs/marca/`](../marca/)).
 
 ## Telas
 

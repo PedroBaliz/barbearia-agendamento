@@ -1,5 +1,5 @@
 [project]
-name = "barberbook"
+name = "corte-logo"
 version = "1.0.0"
 requires-python = ">=3.12"
 # Mantido igual ao requirements.txt (a Vercel instala pelo pyproject)

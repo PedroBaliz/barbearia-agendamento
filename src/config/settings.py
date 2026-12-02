@@ -1,4 +1,4 @@
-"""Configurações do Django para o BarberBook.
+"""Configurações do Django para o Corte Logo.
 
 Tudo que muda entre ambientes vem de variáveis de ambiente (ver .env.example na raiz).
 """

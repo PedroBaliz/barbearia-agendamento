@@ -7,7 +7,7 @@
 - a nota é dada na defesa, considerando a evolução nas três iterações;
 - a defesa tem ênfase no **C8**: **todos respondem sobre qualquer parte** e justificam as decisões **citando autor e obra**.
 
-**Site:** <https://barberbook-br.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/barberbook> · **Release:** [v1.0.0](https://github.com/PedroBaliz/barberbook/releases/tag/v1.0.0)
+**Site:** <https://corte-logo.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/corte-logo> · **Release:** [v1.0.0](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0)
 
 ## Estrutura (18 minutos)
 
