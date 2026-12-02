@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -63,14 +63,23 @@ def agendar(request):
 
     hoje = timezone.localdate()
     data = _data_escolhida(request.GET.get("data"), hoje)
-    contexto = {"servico": servico, "data": data, "hoje": hoje}
+    contexto = {"servico": servico, "data": data, "hoje": hoje, "dias": [hoje + timedelta(days=i) for i in range(7)]}
     if data < hoje:
         contexto["data_passada"] = True
     else:
         livres = horarios_livres(servico.barbeiro, servico, data)
         contexto["fechado"] = livres is None
         contexto["horarios"] = [timezone.localtime(h) for h in livres or []]
+        contexto["periodos"] = _por_periodo(contexto["horarios"])
     return render(request, "agendamentos/agendar.html", contexto)
+
+
+def _por_periodo(horarios):
+    """Agrupa a grade em manhã, tarde e noite, só para facilitar a leitura no celular (issue #89)."""
+    periodos = [("Manhã", []), ("Tarde", []), ("Noite", [])]
+    for horario in horarios:
+        periodos[0 if horario.hour < 12 else 1 if horario.hour < 18 else 2][1].append(horario)
+    return [(nome, lista) for nome, lista in periodos if lista]
 
 
 def _confirmar(request):
@@ -94,7 +103,9 @@ def _confirmar(request):
         request,
         f"Agendado: {agendamento.servico.nome} com {agendamento.barbeiro.usuario.nome} "
         f"em {quando:%d/%m} às {quando:%H:%M}.",
+        extra_tags="confirmacao",
     )
+    request.session["agendamento_novo"] = agendamento.pk
     return redirect("meus_agendamentos")
 
 
@@ -222,7 +233,9 @@ def meus_agendamentos(request):
     for agendamento in proximos:
         agendamento.cancelavel = agendamento.pode_cancelar(agora)
     anteriores = meus.filter(fim__lte=agora).order_by("-inicio")
-    contexto = {"agendamentos": proximos, "anteriores": anteriores}
+    novo_pk = request.session.pop("agendamento_novo", None)
+    novo = next((a for a in proximos if a.pk == novo_pk), None)
+    contexto = {"agendamentos": proximos, "anteriores": anteriores, "novo": novo}
     return render(request, "agendamentos/meus_agendamentos.html", contexto)
 
 

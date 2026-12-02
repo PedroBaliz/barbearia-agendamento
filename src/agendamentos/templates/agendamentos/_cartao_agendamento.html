@@ -1,17 +1,26 @@
-<article class="bb-cartao p-3 mb-2" data-agendamento="{{ agendamento.pk }}">
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <h3 class="h6 mb-1">{{ agendamento.servico.nome }}</h3>
-      <p class="text-secondary small mb-0">
-        {{ agendamento.inicio|date:"D, d/m/Y" }} às {{ agendamento.inicio|date:"H:i" }} · com {{ agendamento.barbeiro.usuario.nome }}
-      </p>
-    </div>
-    <span class="badge {% if agendamento.status == 'confirmado' %}text-bg-success{% elif agendamento.status == 'pendente' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ agendamento.get_status_display }}{% if agendamento.cancelado_por == "barbeiro" %} pelo barbeiro{% endif %}</span>
+{% with inicio=agendamento.inicio %}
+<article class="bb-cartao cl-agendamento{% if novo and novo.pk == agendamento.pk %} cl-agendamento-novo{% endif %}" data-agendamento="{{ agendamento.pk }}">
+  <div class="cl-data-bloco" aria-hidden="true">
+    <span class="cl-data-semana">{{ inicio|date:"D" }}</span>
+    <span class="cl-data-dia">{{ inicio|date:"d" }}</span>
+    <span class="cl-data-mes">{{ inicio|date:"M" }}</span>
   </div>
-  <div class="d-flex justify-content-between align-items-center mt-2">
-    <span class="text-bb small fw-semibold">R$ {{ agendamento.preco }}</span>
-    {% if agendamento.cancelavel %}
-    <a class="btn btn-outline-danger btn-sm" href="{% url 'cancelar_agendamento' agendamento.pk %}">Cancelar</a>
-    {% endif %}
+  <div class="cl-agendamento-corpo">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h3 class="h6 mb-0 cl-servico-nome">{{ agendamento.servico.nome }}</h3>
+      <span class="cl-status cl-status-{{ agendamento.status }}{% if agendamento.cancelado_por == 'barbeiro' %} cl-status-pelo-barbeiro{% endif %}">
+        {% if agendamento.status == "cancelado" %}{% if agendamento.cancelado_por == "barbeiro" %}Cancelado pelo barbeiro{% else %}Cancelado por você{% endif %}{% else %}{{ agendamento.get_status_display }}{% endif %}
+      </span>
+    </div>
+    <p class="small text-secondary mb-0 mt-1">
+      <span class="visually-hidden">{{ inicio|date:"l, d/m/Y" }} </span><span class="fw-semibold text-body">às {{ inicio|date:"H:i" }}</span> · com {{ agendamento.barbeiro.usuario.nome }}
+    </p>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <span class="cl-preco small">R$ {{ agendamento.preco }}</span>
+      {% if agendamento.cancelavel %}
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'cancelar_agendamento' agendamento.pk %}">Cancelar</a>
+      {% endif %}
+    </div>
   </div>
 </article>
+{% endwith %}

@@ -1,31 +1,49 @@
 {% extends "base.html" %}
 
 {% block titulo %}Meus agendamentos · Corte Logo{% endblock %}
+{% block largura %}cl-medio{% endblock %}
 
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-3">Meus agendamentos</h1>
+{% if novo %}
+<section class="cl-confirmado" role="status" aria-labelledby="titulo-confirmado" data-confirmado="{{ novo.pk }}">
+  <span class="cl-confirmado-icone" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </span>
+  <div class="min-w-0">
+    <h2 class="h5 mb-1" id="titulo-confirmado">Horário confirmado</h2>
+    <p class="mb-0"><strong>{{ novo.servico.nome }}</strong> com {{ novo.barbeiro.usuario.nome }}</p>
+    <p class="mb-0">{{ novo.inicio|date:"l, d/m" }} às <strong>{{ novo.inicio|date:"H:i" }}</strong> · R$ {{ novo.preco }}</p>
+  </div>
+</section>
+{% endif %}
+
+<header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <p class="cl-sobretitulo">Sua agenda</p>
+    <h1 class="h2 mb-0">Meus agendamentos</h1>
+  </div>
+  <a class="btn btn-bb" href="{% url 'lista_servicos' %}">Agendar outro serviço</a>
+</header>
 
 <section class="mb-4" aria-labelledby="titulo-proximos" data-proximos>
-  <h2 class="h6 text-secondary text-uppercase small mb-2" id="titulo-proximos">Próximos</h2>
+  <h2 class="cl-secao-titulo" id="titulo-proximos">Próximos{% if agendamentos %} <span class="cl-contagem">{{ agendamentos|length }}</span>{% endif %}</h2>
   {% for agendamento in agendamentos %}
   {% include "agendamentos/_cartao_agendamento.html" %}
   {% empty %}
-  <div class="bb-cartao p-4 mb-2">
-    <p class="text-secondary mb-0">Você não tem agendamentos marcados.</p>
+  <div class="bb-cartao cl-vazio">
+    <span class="cl-vazio-icone" aria-hidden="true">✂</span>
+    <p class="fw-semibold mb-1">Você não tem agendamentos marcados.</p>
+    <p class="small text-secondary mb-0"><a href="{% url 'lista_servicos' %}">Escolha um serviço</a> e veja os horários livres.</p>
   </div>
   {% endfor %}
 </section>
 
-<a class="btn btn-bb w-100 py-2 mb-4" href="{% url 'lista_servicos' %}">Agendar outro serviço</a>
-
 {% if anteriores %}
-<section class="mb-4" aria-labelledby="titulo-anteriores" data-anteriores>
-  <h2 class="h6 text-secondary text-uppercase small mb-2" id="titulo-anteriores">Anteriores</h2>
+<section class="mb-4 cl-anteriores" aria-labelledby="titulo-anteriores" data-anteriores>
+  <h2 class="cl-secao-titulo" id="titulo-anteriores">Anteriores <span class="cl-contagem">{{ anteriores|length }}</span></h2>
   {% for agendamento in anteriores %}
   {% include "agendamentos/_cartao_agendamento.html" %}
   {% endfor %}
 </section>
 {% endif %}
-
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'home' %}">Voltar ao início</a>
 {% endblock %}
