@@ -361,3 +361,129 @@ a.text-bb { font-weight: 600; }
   border-radius: 50%; background: var(--cl-dourado-suave); color: var(--cl-dourado-texto);
   font-size: 1.4rem; margin-bottom: 0.75rem;
 }
+
+/* ======================================================================
+   Telas: agendar e meus agendamentos (issue #89)
+   ====================================================================== */
+.min-w-0 { min-width: 0; }
+.flex-none { flex: none; }
+
+/* Etapas: serviço, data, horário */
+.cl-passos-agendar { list-style: none; padding: 0; margin: 0 0 1.25rem; display: flex; gap: 0.5rem; }
+.cl-passos-agendar li {
+  flex: 1; display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.875rem; font-weight: 600; color: var(--cl-texto-2);
+  padding-top: 0.6rem; border-top: 3px solid var(--cl-borda);
+}
+.cl-passos-agendar li.feito { border-top-color: var(--cl-marinho); color: var(--cl-marinho); }
+.cl-passos-agendar li.atual { border-top-color: var(--cl-dourado); color: var(--cl-marinho); }
+.cl-passo-bola {
+  flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem;
+  background: var(--cl-borda); color: var(--cl-texto-2);
+}
+.feito .cl-passo-bola { background: var(--cl-marinho); color: #fff; }
+.atual .cl-passo-bola { background: var(--cl-dourado); color: var(--cl-marinho); }
+
+.cl-servico-escolhido { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+
+/* Próximos dias */
+.cl-dias {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(3.9rem, 1fr); gap: 0.5rem;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  margin: 0 -0.25rem; padding: 0.25rem;
+}
+.cl-dia {
+  scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0.05rem;
+  padding: 0.55rem 0.25rem; border: 1px solid var(--cl-borda); border-radius: 0.85rem;
+  text-decoration: none; color: var(--cl-texto); background: var(--cl-cartao);
+  transition: transform 160ms var(--cl-ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+.cl-dia:active { transform: scale(0.96); }
+.cl-dia-semana, .cl-dia-mes { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cl-texto-2); }
+.cl-dia-num { font-size: 1.2rem; font-weight: 800; color: var(--cl-marinho); line-height: 1.1; }
+.cl-dia.ativo { background: var(--cl-marinho); border-color: var(--cl-marinho); }
+.cl-dia.ativo span { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .cl-dia:not(.ativo):hover { border-color: #c3cfdd; } }
+
+/* Grade de horários */
+.cl-periodo { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
+.cl-periodo-nome { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cl-texto-2); margin-bottom: 0.5rem; float: none; width: auto; }
+.cl-horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0.5rem; }
+.cl-horario { position: relative; margin: 0; cursor: pointer; }
+.cl-horario input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cl-horario span {
+  display: flex; align-items: center; justify-content: center; min-height: 2.75rem;
+  border: 1px solid var(--cl-borda); border-radius: 0.75rem; background: var(--cl-cartao);
+  font-weight: 700; font-variant-numeric: tabular-nums; color: var(--cl-marinho);
+  transition: transform 160ms var(--cl-ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.cl-horario:active span { transform: scale(0.96); }
+.cl-horario input:checked + span { background: var(--cl-marinho); border-color: var(--cl-marinho); color: #fff; }
+.cl-horario input:focus-visible + span { outline: 3px solid var(--cl-dourado); outline-offset: 2px; }
+.cl-horario.desativado span { color: var(--cl-texto-2); background: var(--cl-fundo); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .cl-horario input:not(:checked) + span:hover { border-color: var(--cl-marinho); } }
+
+.cl-aviso-vazio { color: var(--cl-texto-2); background: var(--cl-fundo); border-radius: 0.75rem; padding: 0.9rem 1rem; }
+
+/* Resumo fixo antes de confirmar */
+.cl-resumo {
+  position: sticky; bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-top: 0.5rem; padding: 0.85rem 1rem; border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--cl-borda); box-shadow: 0 8px 24px rgba(11, 42, 74, 0.12);
+}
+@media (max-width: 575.98px) { .cl-resumo { flex-direction: column; align-items: stretch; } .cl-resumo .btn { width: 100%; } }
+@media (prefers-reduced-transparency: reduce) { .cl-resumo { background: #fff; backdrop-filter: none; } }
+
+/* Cartão de agendamento */
+.cl-agendamento { display: flex; gap: 1rem; padding: 1rem; margin-bottom: 0.6rem; }
+.cl-agendamento-corpo { flex: 1; min-width: 0; }
+.cl-data-bloco {
+  flex: none; width: 3.5rem; border-radius: 0.85rem; background: var(--cl-marinho-suave);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.4rem 0;
+}
+.cl-data-semana, .cl-data-mes { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cl-texto-2); font-weight: 600; }
+.cl-data-dia { font-size: 1.35rem; font-weight: 800; color: var(--cl-marinho); line-height: 1.05; }
+.cl-anteriores .cl-agendamento { background: transparent; box-shadow: none; }
+.cl-anteriores .cl-data-bloco { background: var(--cl-fundo); }
+
+.cl-status {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap;
+  font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.6rem;
+}
+.cl-status::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.cl-status-confirmado { background: #e3f4ea; color: #146c3c; }
+.cl-status-pendente { background: var(--cl-dourado-suave); color: var(--cl-dourado-texto); }
+.cl-status-concluido { background: var(--cl-marinho-suave); color: var(--cl-marinho); }
+.cl-status-cancelado { background: #eef0f3; color: #4f5b6b; }
+.cl-status-cancelado.cl-status-pelo-barbeiro, .cl-status-recusado { background: #fbe9e9; color: #a32121; }
+
+.cl-secao-titulo {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;
+  font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cl-texto-2);
+}
+.cl-contagem { font-size: 0.75rem; background: var(--cl-borda); color: var(--cl-marinho); border-radius: 999px; padding: 0.05rem 0.5rem; letter-spacing: 0; }
+
+/* Confirmação depois de agendar: a única animação do fluxo, entra uma vez */
+.cl-confirmado {
+  display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.75rem; padding: 1.25rem;
+  border-radius: 1.25rem; background: #e9f6ef; border: 1px solid #bfe3cd; color: #0f3d24;
+  animation: cl-entrar 320ms var(--cl-ease-out) both;
+}
+.cl-confirmado h2 { color: #0f3d24; }
+.cl-confirmado-icone {
+  flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; background: #1f8a4c; color: #fff;
+}
+.cl-confirmado-icone path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: cl-tracar 360ms 140ms var(--cl-ease-out) forwards; }
+.cl-agendamento-novo { border-color: #8fd0a9; box-shadow: 0 0 0 3px #e3f4ea; }
+@keyframes cl-entrar { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes cl-tracar { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cl-confirmado { animation: none; }
+  .cl-confirmado-icone path { animation: none; stroke-dashoffset: 0; }
+}
+
+.cl-cancelar-alvo { border-color: #f1c6c6; }

@@ -1,61 +1,109 @@
 {% extends "base.html" %}
 
 {% block titulo %}Agendar · Corte Logo{% endblock %}
+{% block largura %}cl-medio{% endblock %}
 
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-3">Agendar</h1>
+<p class="cl-sobretitulo">Agendar</p>
+<h1 class="h2 mb-3">Escolha o seu horário</h1>
 
-<div class="bb-cartao p-4 mb-3">
-  <p class="text-secondary small mb-1">Serviço escolhido</p>
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <h2 class="h5 mb-1" data-servico="{{ servico.pk }}">{{ servico.nome }}</h2>
-      <p class="text-secondary small mb-0">com {{ servico.barbeiro.usuario.nome }} · {{ servico.duracao_legivel }}</p>
-    </div>
-    <span class="text-bb fw-semibold">R$ {{ servico.preco }}</span>
+<ol class="cl-passos-agendar" aria-label="Etapas do agendamento">
+  <li class="feito"><span class="cl-passo-bola" aria-hidden="true">✓</span>Serviço</li>
+  <li class="{% if horarios %}feito{% else %}atual{% endif %}"{% if not horarios %} aria-current="step"{% endif %}><span class="cl-passo-bola" aria-hidden="true">{% if horarios %}✓{% else %}2{% endif %}</span>Data</li>
+  <li class="{% if horarios %}atual{% endif %}"{% if horarios %} aria-current="step"{% endif %}><span class="cl-passo-bola" aria-hidden="true">3</span>Horário</li>
+</ol>
+
+<div class="bb-cartao cl-servico-escolhido p-3 p-sm-4 mb-3">
+  <div class="min-w-0">
+    <p class="small text-secondary mb-1">Serviço escolhido</p>
+    <h2 class="h5 mb-1 cl-servico-nome" data-servico="{{ servico.pk }}">{{ servico.nome }}</h2>
+    <p class="small text-secondary mb-0 text-truncate">com {{ servico.barbeiro.usuario.nome }} · {{ servico.duracao_legivel }}</p>
+  </div>
+  <div class="text-end flex-none">
+    <span class="cl-preco d-block">R$ {{ servico.preco }}</span>
+    <a class="small" href="{% url 'lista_servicos' %}">Trocar</a>
   </div>
 </div>
 
-<form method="get" class="bb-cartao p-4 mb-3">
-  <input type="hidden" name="servico" value="{{ servico.pk }}">
-  <label class="form-label" for="data">Data</label>
-  <div class="d-flex gap-2">
-    <input type="date" class="form-control" id="data" name="data" value="{{ data|date:'Y-m-d' }}" min="{{ hoje|date:'Y-m-d' }}">
-    <button type="submit" class="btn btn-outline-secondary text-nowrap">Ver horários</button>
-  </div>
-</form>
-
-<section class="bb-cartao p-4 mb-3" aria-labelledby="titulo-horarios">
-  <h2 class="h6 mb-3" id="titulo-horarios">Horários livres em {{ data|date:"l, d/m" }}</h2>
-  {% if data_passada %}
-  <p class="text-secondary mb-0">Escolha uma data a partir de hoje.</p>
-  {% elif fechado %}
-  <p class="text-secondary mb-0">Barbearia fechada neste dia.</p>
-  {% elif horarios %}
-  {% if user.eh_cliente %}
-  <form method="post" action="{% url 'agendar' %}">
-    {% csrf_token %}
+<section class="bb-cartao p-3 p-sm-4 mb-3" aria-labelledby="titulo-data">
+  <h2 class="h6 mb-3" id="titulo-data">Data</h2>
+  <nav class="cl-dias" aria-label="Próximos dias">
+    {% for dia in dias %}
+    <a class="cl-dia{% if dia == data %} ativo{% endif %}" href="?servico={{ servico.pk }}&amp;data={{ dia|date:'Y-m-d' }}"{% if dia == data %} aria-current="date"{% endif %}>
+      <span class="cl-dia-semana">{% if forloop.first %}Hoje{% else %}{{ dia|date:"D" }}{% endif %}</span>
+      <span class="cl-dia-num">{{ dia|date:"d" }}</span>
+      <span class="cl-dia-mes">{{ dia|date:"M" }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <form method="get" class="mt-3">
     <input type="hidden" name="servico" value="{{ servico.pk }}">
-    <div class="d-flex flex-wrap gap-2" data-horarios>
-      {% for horario in horarios %}
-      <button type="submit" name="inicio" value="{{ horario|date:'Y-m-d\TH:i' }}" class="btn btn-outline-primary btn-sm"
-              data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</button>
-      {% endfor %}
+    <label class="form-label small text-secondary" for="data">Outra data</label>
+    <div class="d-flex gap-2">
+      <input type="date" class="form-control" id="data" name="data" value="{{ data|date:'Y-m-d' }}" min="{{ hoje|date:'Y-m-d' }}">
+      <button type="submit" class="btn btn-outline-secondary text-nowrap">Ver horários</button>
     </div>
   </form>
-  <p class="text-secondary small mt-3 mb-0">Toque no horário para agendar. O horário já fica reservado para você.</p>
+</section>
+
+<section class="bb-cartao p-3 p-sm-4 mb-3" aria-labelledby="titulo-horarios">
+  <h2 class="h6 mb-3" id="titulo-horarios">Horários livres em {{ data|date:"l, d/m" }}</h2>
+  {% if data_passada %}
+  <p class="cl-aviso-vazio mb-0">Escolha uma data a partir de hoje.</p>
+  {% elif fechado %}
+  <p class="cl-aviso-vazio mb-0">Barbearia fechada neste dia. Escolha outro dia acima.</p>
+  {% elif horarios %}
+  {% if user.eh_cliente %}
+  <form method="post" action="{% url 'agendar' %}" id="form-agendar">
+    {% csrf_token %}
+    <input type="hidden" name="servico" value="{{ servico.pk }}">
+    <div data-horarios>
+      {% for periodo, lista in periodos %}
+      <fieldset class="cl-periodo">
+        <legend class="cl-periodo-nome">{{ periodo }}</legend>
+        <div class="cl-horarios">
+          {% for horario in lista %}
+          <label class="cl-horario" data-horario="{{ horario|date:'H:i' }}">
+            <input type="radio" name="inicio" value="{{ horario|date:'Y-m-d\TH:i' }}" data-rotulo="{{ horario|date:'l, d/m' }} às {{ horario|date:'H:i' }}" aria-label="{{ horario|date:'H:i' }}" required>
+            <span>{{ horario|date:"H:i" }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="cl-resumo" aria-live="polite">
+      <div class="min-w-0">
+        <p class="small text-secondary mb-0">Resumo</p>
+        <p class="fw-semibold mb-0 text-truncate">{{ servico.nome }} com {{ servico.barbeiro.usuario.nome }}</p>
+        <p class="small mb-0" id="resumo-quando">Escolha um horário acima.</p>
+      </div>
+      <button type="submit" class="btn btn-bb flex-none">Confirmar horário</button>
+    </div>
+    <p class="text-secondary small mt-2 mb-0">O horário já fica confirmado para você. Se precisar, dá para cancelar depois.</p>
+  </form>
+  <script>
+    (function () {
+      var form = document.getElementById("form-agendar");
+      var quando = document.getElementById("resumo-quando");
+      form.addEventListener("change", function (e) {
+        if (e.target.name === "inicio") quando.textContent = e.target.dataset.rotulo + " · R$ {{ servico.preco }}";
+      });
+    })();
+  </script>
   {% else %}
-  <div class="d-flex flex-wrap gap-2" data-horarios>
+  <div class="cl-horarios" data-horarios>
     {% for horario in horarios %}
-    <span class="btn btn-outline-primary btn-sm disabled" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</span>
+    <span class="cl-horario desativado" data-horario="{{ horario|date:'H:i' }}"><span>{{ horario|date:"H:i" }}</span></span>
     {% endfor %}
   </div>
   <p class="text-secondary small mt-3 mb-0">Só contas de cliente podem agendar.</p>
   {% endif %}
   {% else %}
-  <p class="text-secondary mb-0">Nenhum horário livre nesta data. Tente outro dia.</p>
+  <p class="cl-aviso-vazio mb-0">Nenhum horário livre nesta data. Tente outro dia.</p>
   {% endif %}
 </section>
 
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'lista_servicos' %}">Voltar aos serviços</a>
+<a class="btn btn-outline-secondary w-100" href="{% url 'lista_servicos' %}">Voltar aos serviços</a>
 {% endblock %}

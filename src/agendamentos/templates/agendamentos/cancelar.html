@@ -3,20 +3,27 @@
 {% block titulo %}Cancelar agendamento · Corte Logo{% endblock %}
 
 {% block conteudo %}
-<h1 class="h3 fw-bold mb-3">Cancelar agendamento?</h1>
+<p class="cl-sobretitulo">Cancelar</p>
+<h1 class="h2 mb-3">Cancelar este agendamento?</h1>
 
-<div class="bb-cartao p-4 mb-3">
-  <h2 class="h5 mb-1">{{ agendamento.servico.nome }}</h2>
-  <p class="text-secondary mb-0">
-    {{ agendamento.inicio|date:"l, d/m" }} às {{ agendamento.inicio|date:"H:i" }} · com {{ agendamento.barbeiro.usuario.nome }}
-  </p>
+<div class="bb-cartao cl-agendamento cl-cancelar-alvo mb-3">
+  <div class="cl-data-bloco" aria-hidden="true">
+    <span class="cl-data-semana">{{ agendamento.inicio|date:"D" }}</span>
+    <span class="cl-data-dia">{{ agendamento.inicio|date:"d" }}</span>
+    <span class="cl-data-mes">{{ agendamento.inicio|date:"M" }}</span>
+  </div>
+  <div class="cl-agendamento-corpo">
+    <h2 class="h5 mb-1 cl-servico-nome">{{ agendamento.servico.nome }}</h2>
+    <p class="mb-0">{{ agendamento.inicio|date:"l, d/m" }} às <strong>{{ agendamento.inicio|date:"H:i" }}</strong></p>
+    <p class="small text-secondary mb-0">com {{ agendamento.barbeiro.usuario.nome }} · R$ {{ agendamento.preco }}</p>
+  </div>
 </div>
 
 <p class="text-secondary">O horário volta a ficar livre para outros clientes. Para remarcar, faça um novo agendamento.</p>
 
 <form method="post" class="mb-2">
   {% csrf_token %}
-  <button type="submit" class="btn btn-danger w-100 py-2">Sim, cancelar</button>
+  <button type="submit" class="btn btn-danger w-100">Sim, cancelar</button>
 </form>
-<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'meus_agendamentos' %}">Não, manter agendamento</a>
+<a class="btn btn-outline-secondary w-100" href="{% url 'meus_agendamentos' %}">Não, manter agendamento</a>
 {% endblock %}
