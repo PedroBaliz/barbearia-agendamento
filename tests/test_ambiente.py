@@ -7,12 +7,14 @@ from django.test import override_settings
 from django.urls import reverse
 
 
+@pytest.mark.django_db
 def test_home_responde(cliente_web):
     resposta = cliente_web.get(reverse("home"), secure=True)
     assert resposta.status_code == 200
     assert "Corte Logo" in resposta.content.decode()
 
 
+@pytest.mark.django_db
 def test_home_e_responsiva(cliente_web):
     """RNF03: a página declara viewport para celular."""
     html = cliente_web.get(reverse("home"), secure=True).content.decode()
