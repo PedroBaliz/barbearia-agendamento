@@ -77,7 +77,7 @@ O cronograma também está no [GitHub Projects](https://github.com/users/PedroBa
 | R1 | 8 dias úteis até 07/12 com Must e Should → MVP incompleto | Alto (9) | Minimizar: Must até 03/12, Should depois; código em paralelo à IT1 | Pedro |
 | R2 | Código concentrado em um integrante → colegas sem domínio do código | Alto (6) | Minimizar: todo PR revisado por outro; ensaio cruzado | Lucas |
 | R3 | Regra de horários livres mais complexa que o previsto | Alto (6) | Minimizar: testes das 4 regras primeiro | Pedro |
-| R5 | Deploy falha na véspera | Alto (6) | Contingência: primeiro deploy já em 27/11; vídeo reserva | Pedro |
+| R5 | Deploy falha na véspera | Alto (6) | Contingência: primeiro deploy já em 27/11; demo local ensaiada na véspera (sem CDN, funciona sem internet externa). Sem vídeo, decisão de 02/12 | Pedro |
 | R4 | Escopo cresce por pedidos informais | Médio (4) | Evitar: toda mudança passa pelo A10 | Lucas |
 | R6 | Integrante indisponível em semana de provas | Médio (4) | Minimizar: daily assíncrona, WIP ≤ 2 | Lucas |
 | R7 | Dependência atualizada quebra o build | Baixo (1) | Minimizar: versões fixas, CI | Pedro |
