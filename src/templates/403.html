@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Acesso negado · Corte Logo{% endblock %}
 
 {% block conteudo %}
 <div class="text-center mb-4">
-  <span class="bb-logo">B</span>
+  <span class="bb-logo"><img src="{% static 'core/marca/simbolo.png' %}" alt="" width="72" height="72"></span>
   <h1 class="h2 fw-bold mt-3 mb-0">Acesso negado</h1>
   <p class="text-secondary">Esta página não está disponível para o seu perfil.</p>
 </div>
