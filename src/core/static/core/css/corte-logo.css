@@ -1,0 +1,245 @@
+/* Corte Logo: identidade visual (issue #87).
+   Tema claro com a paleta da logo (docs/marca/). Carregado depois do Bootstrap,
+   então as variáveis --bs-* abaixo ajustam os componentes do Bootstrap à marca. */
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../vendor/fontes/montserrat-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  /* Paleta da logo */
+  --cl-marinho: #0b2a4a;
+  --cl-marinho-escuro: #071d34;
+  --cl-marinho-suave: #e8eef5;
+  --cl-dourado: #e3ac33;
+  --cl-dourado-hover: #d69c1f;
+  --cl-dourado-suave: #fbf1da;
+  --cl-dourado-texto: #8a6100; /* dourado com contraste AA sobre branco */
+  --cl-fundo: #f6f7f9;
+  --cl-cartao: #ffffff;
+  --cl-borda: #e2e7ee;
+  --cl-texto: #0f1d2e;
+  --cl-texto-2: #556274;
+
+  /* Movimento: curvas fortes, durações curtas (emil-design-eng) */
+  --cl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Bootstrap ajustado à marca */
+  --bs-body-font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-body-bg: var(--cl-fundo);
+  --bs-body-color: var(--cl-texto);
+  --bs-secondary-color: var(--cl-texto-2);
+  --bs-emphasis-color: var(--cl-marinho);
+  --bs-heading-color: var(--cl-marinho);
+  --bs-primary: var(--cl-marinho);
+  --bs-primary-rgb: 11, 42, 74;
+  --bs-link-color: var(--cl-marinho);
+  --bs-link-color-rgb: 11, 42, 74;
+  --bs-link-hover-color: var(--cl-marinho-escuro);
+  --bs-link-hover-color-rgb: 7, 29, 52;
+  --bs-border-color: var(--cl-borda);
+  --bs-border-radius: 0.75rem;
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 1rem;
+  --bs-focus-ring-color: rgba(227, 172, 51, 0.45);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -0.02em; }
+h1, .h1, h2, .h2 { font-weight: 800; }
+h3, h4, h5, h6, .h4, .h5, .h6 { font-weight: 700; }
+
+a { text-underline-offset: 0.2em; }
+
+/* Foco visível e consistente em tudo que é interativo */
+:focus-visible {
+  outline: 3px solid var(--cl-dourado);
+  outline-offset: 2px;
+}
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+/* ---------- Barra de navegação ---------- */
+.cl-navbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(8px);
+  -webkit-backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid var(--cl-borda);
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.cl-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cl-marinho);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.cl-marca:hover { color: var(--cl-marinho); }
+.cl-marca img { width: 36px; height: 36px; }
+.cl-marca span b { color: var(--cl-dourado-texto); font-weight: 800; }
+
+.cl-navbar .nav-link {
+  color: var(--cl-texto-2);
+  font-weight: 600;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+}
+.cl-navbar .nav-link:hover { color: var(--cl-marinho); }
+.cl-navbar .nav-link.active {
+  color: var(--cl-marinho);
+  background: var(--cl-marinho-suave);
+}
+.cl-navbar .navbar-toggler {
+  border: 1px solid var(--cl-borda);
+  padding: 0.5rem 0.65rem;
+}
+.cl-navbar .navbar-toggler:focus { box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color); }
+
+@media (max-width: 767.98px) {
+  .cl-navbar .navbar-collapse { padding: 0.5rem 0 0.75rem; }
+  .cl-navbar .nav-link { padding: 0.75rem 0.8rem; }
+}
+
+/* ---------- Conteúdo ---------- */
+.cl-conteudo { flex: 1 0 auto; width: 100%; margin: 0 auto; }
+.cl-estreito { max-width: 560px; }
+.cl-medio { max-width: 760px; }
+.cl-largo { max-width: 1080px; }
+
+.bb-cartao {
+  background: var(--cl-cartao);
+  border: 1px solid var(--cl-borda);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(11, 42, 74, 0.04), 0 4px 16px rgba(11, 42, 74, 0.05);
+}
+
+.text-bb { color: var(--cl-dourado-texto) !important; }
+a.text-bb { font-weight: 600; }
+
+/* Logo grande nas telas de entrada (início, entrar, cadastro, 403) */
+.bb-logo { display: inline-block; width: 72px; height: 72px; }
+.bb-logo img { width: 100%; height: 100%; }
+
+/* ---------- Botões ---------- */
+.btn {
+  font-weight: 600;
+  touch-action: manipulation;
+  transition: transform 160ms var(--cl-ease-out), background-color 150ms ease,
+              border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.btn:active:not(:disabled):not(.disabled) { transform: scale(0.97); }
+
+.btn-bb {
+  --bs-btn-color: var(--cl-marinho);
+  --bs-btn-bg: var(--cl-dourado);
+  --bs-btn-border-color: var(--cl-dourado);
+  --bs-btn-hover-color: var(--cl-marinho);
+  --bs-btn-hover-bg: var(--cl-dourado-hover);
+  --bs-btn-hover-border-color: var(--cl-dourado-hover);
+  --bs-btn-active-color: var(--cl-marinho);
+  --bs-btn-active-bg: var(--cl-dourado-hover);
+  --bs-btn-active-border-color: var(--cl-dourado-hover);
+  --bs-btn-disabled-color: var(--cl-marinho);
+  --bs-btn-disabled-bg: var(--cl-dourado);
+  --bs-btn-disabled-border-color: var(--cl-dourado);
+  font-weight: 700;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--cl-marinho);
+  --bs-btn-border-color: var(--cl-marinho);
+  --bs-btn-hover-bg: var(--cl-marinho-escuro);
+  --bs-btn-hover-border-color: var(--cl-marinho-escuro);
+  --bs-btn-active-bg: var(--cl-marinho-escuro);
+  --bs-btn-active-border-color: var(--cl-marinho-escuro);
+}
+
+.btn-outline-primary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--cl-marinho);
+  --bs-btn-bg: var(--cl-cartao);
+  --bs-btn-border-color: #c9d3df;
+  --bs-btn-hover-color: var(--cl-marinho);
+  --bs-btn-hover-bg: var(--cl-marinho-suave);
+  --bs-btn-hover-border-color: #b5c3d3;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--cl-marinho);
+  --bs-btn-active-border-color: var(--cl-marinho);
+  --bs-btn-disabled-color: #9aa6b4;
+  --bs-btn-disabled-bg: var(--cl-fundo);
+  --bs-btn-disabled-border-color: var(--cl-borda);
+}
+
+.btn-outline-warning {
+  --bs-btn-color: var(--cl-dourado-texto);
+  --bs-btn-border-color: var(--cl-dourado);
+  --bs-btn-hover-color: var(--cl-marinho);
+  --bs-btn-hover-bg: var(--cl-dourado);
+  --bs-btn-hover-border-color: var(--cl-dourado);
+  --bs-btn-active-color: var(--cl-marinho);
+  --bs-btn-active-bg: var(--cl-dourado-hover);
+  --bs-btn-active-border-color: var(--cl-dourado-hover);
+}
+
+.btn-link { --bs-btn-color: var(--cl-texto-2); --bs-btn-hover-color: var(--cl-marinho); }
+
+/* Hover só em quem tem mouse; no toque ele "gruda" (mobile-native) */
+@media (hover: none) {
+  .btn-bb:hover { background-color: var(--cl-dourado); border-color: var(--cl-dourado); }
+  .btn-outline-primary:hover, .btn-outline-secondary:hover {
+    background-color: var(--cl-cartao); border-color: #c9d3df;
+  }
+}
+
+/* ---------- Formulários ---------- */
+.form-label { font-weight: 600; color: var(--cl-marinho); }
+.form-control, .form-select {
+  border-color: #cfd8e3;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+.form-check-input:checked { background-color: var(--cl-marinho); border-color: var(--cl-marinho); }
+
+/* ---------- Avisos e etiquetas ---------- */
+.alert { border-radius: 0.85rem; border-width: 1px; }
+.badge { font-weight: 600; letter-spacing: 0.01em; }
+
+/* ---------- Rodapé ---------- */
+.cl-rodape {
+  border-top: 1px solid var(--cl-borda);
+  color: var(--cl-texto-2);
+  font-size: 0.875rem;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.cl-rodape img { width: 22px; height: 22px; }
+
+/* ---------- Celular: alvos de toque e sem zoom ao focar ---------- */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-sm { min-height: 40px; }
+  .form-control, .form-select, .form-control-sm, .form-select-sm { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+  .btn:active:not(:disabled):not(.disabled) { transform: none; }
+}

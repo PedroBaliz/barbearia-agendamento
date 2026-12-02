@@ -42,7 +42,7 @@
       {% with valor=horario|date:'Y-m-d\TH:i' %}
       <input type="radio" class="btn-check" name="inicio" id="h{{ forloop.counter }}" value="{{ valor }}" autocomplete="off"
              {% if escolhido and escolhido|date:'Y-m-d\TH:i' == valor %}checked{% endif %}>
-      <label class="btn btn-outline-light btn-sm" for="h{{ forloop.counter }}" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</label>
+      <label class="btn btn-outline-primary btn-sm" for="h{{ forloop.counter }}" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</label>
       {% endwith %}
       {% endfor %}
     </div>

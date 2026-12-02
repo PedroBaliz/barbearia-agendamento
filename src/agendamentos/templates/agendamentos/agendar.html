@@ -38,7 +38,7 @@
     <input type="hidden" name="servico" value="{{ servico.pk }}">
     <div class="d-flex flex-wrap gap-2" data-horarios>
       {% for horario in horarios %}
-      <button type="submit" name="inicio" value="{{ horario|date:'Y-m-d\TH:i' }}" class="btn btn-outline-light btn-sm"
+      <button type="submit" name="inicio" value="{{ horario|date:'Y-m-d\TH:i' }}" class="btn btn-outline-primary btn-sm"
               data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</button>
       {% endfor %}
     </div>
@@ -47,7 +47,7 @@
   {% else %}
   <div class="d-flex flex-wrap gap-2" data-horarios>
     {% for horario in horarios %}
-    <span class="btn btn-outline-light btn-sm disabled" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</span>
+    <span class="btn btn-outline-primary btn-sm disabled" data-horario="{{ horario|date:'H:i' }}">{{ horario|date:"H:i" }}</span>
     {% endfor %}
   </div>
   <p class="text-secondary small mt-3 mb-0">Só contas de cliente podem agendar.</p>
