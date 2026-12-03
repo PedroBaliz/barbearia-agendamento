@@ -4,6 +4,23 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 ## [Não lançado]
 
+Só documentação e gestão, preparando a defesa de 07/12. O sistema não mudou desde a v1.1.0.
+
+### Adicionado
+
+- **Linha do tempo da jornada U1–U7** (Ficha 1), com a síntese das Fichas 1 a 3 e o roteiro da apresentação, em `docs/gestao/README.md` (#32, PR #99, Lucas). Com isso, o Marco IT1 (#33) foi fechado.
+
+### Alterado
+
+- **Roteiro da apresentação revisado para a v1.1.0** (PR #96): demo em 9 passos com tempo marcado (4 min), preparação na véspera, números atualizados (318 testes, 7 releases) e 4 perguntas novas sobre o design.
+- **Plano B do risco R5 sem vídeo** (PR #97): a apresentação é ao vivo na sala, e a contingência passa a ser a demo local ensaiada na véspera. Atualizado no roteiro, no A07 (`docs/gestao/README.md`) e no kit.
+- **Novos nomes das releases** (PR #98): `v1.0.0 · MVP` e `v1.1.0 · Identidade e experiência`, também nos milestones. As tags não mudaram.
+- **Linha do tempo e fichas alinhadas com o sistema atual** (PR #100): RF11 marcado como retirado; RF15, RF19 e RF20 na jornada e no MoSCoW; resultado da meta SMART; roteiro igual ao oficial, de 8 blocos.
+
+### Corrigido
+
+- A frase "Equipe de 3 pessoas → 6 vias de comunicação" voltou para baixo da tabela RACI, no plano de gestão (PR #100).
+
 ## [1.1.0] – 2026-12-02 · Identidade e experiência
 
 Novo nome, logo nova e todas as telas principais redesenhadas com a identidade da marca, **sem mudar o escopo**: os requisitos, as URLs e os dados continuam os mesmos da v1.0.0. É *minor* (e não *patch*) porque traz funcionalidade nova para quem usa: resumo e ações no painel, atalhos por perfil, confirmação antes de gravar o horário. Fecha as issues #82, #87, #88, #89 e #90.
