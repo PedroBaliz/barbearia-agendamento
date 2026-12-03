@@ -92,6 +92,8 @@ O cronograma também está no [GitHub Projects](https://github.com/users/PedroBa
 | Handover | **A** | R | R | I |
 | Aceite do projeto | R | I | I | **A** |
 
+Equipe de 3 pessoas → 6 vias de comunicação (n × (n − 1)): tamanho adequado (Sommerville, p. 627).
+
 # Aceite do Projeto (A11) e Lições Aprendidas (A12)
 
 * **Projeto:** Corte Logo
@@ -164,9 +166,9 @@ Mapeamento ponta a ponta da experiência dos perfis (**Cliente**, **Barbeiro** e
 | **U2** | Admin / Barbeiro | **Configuração da Barbearia e Serviços** | Horários de atendimento e preços ficavam soltos em conversas ou cartazes físicos. | Admin define o expediente da semana (`RF18`) e o barbeiro cadastra serviços com preço e duração (`RF12`). | `RF03`, `RF04`, `RF12`, `RF18` |
 | **U3** | Cliente | **Exploração do Catálogo** | Cliente precisava perguntar valores e tempo de cada corte antes de pedir horário. | Cliente visualiza a vitrine pública de serviços com preços e duração estimada. | `RF13` |
 | **U4** | Cliente | **Consulta de Horários Livres** | Barbeiro folheava o caderno manualmente para achar brechas entre atendimentos. | Sistema cruza expediente, bloqueios e duração do serviço, exibindo apenas horários livres. | `RF05` |
-| **U5** | Cliente | **Reserva do Atendimento** | Risco constante de dois clientes serem marcados no mesmo horário (conflito de agenda). | Cliente confirma o agendamento em poucos cliques e o sistema bloqueia o horário sem duplicidade. | `RF06` |
+| **U5** | Cliente | **Reserva do Atendimento** | Risco constante de dois clientes serem marcados no mesmo horário (conflito de agenda). Cliente revisa o resumo, toca em **Confirmar horário** e o agendamento já nasce confirmado, sem esperar o barbeiro (ADR 0006). O sistema trava o horário e impede duplicidade, inclusive em reservas simultâneas. | `RF06` |
 | **U6** | Cliente | **Gestão e Cancelamento** | Desistências eram avisadas em cima da hora ou esquecidas, gerando horário ocioso. | Cliente consulta seus agendamentos e pode cancelar, liberando a vaga imediatamente na agenda. | `RF07`, `RF08` |
-| **U7** | Barbeiro | **Execução da Agenda Diária** | Barbeiro não tinha visão consolidada do dia e perdia controle de faltas (*no-show*). | Barbeiro acompanha a agenda cronológica do dia, bloqueia imprevistos e gerencia atendimentos. | `RF09`, `RF10`, `RF11` |
+| **U7** | Barbeiro | **Execução da Agenda Diária** | Barbeiro não tinha visão consolidada do dia e perdia controle de faltas (*no-show*). | Barbeiro acompanha a agenda do dia em linha do tempo, vê no painel os agendamentos novos e os cancelamentos, bloqueia imprevistos, agenda para quem pediu por WhatsApp e cancela quando precisa. | `RF09`, `RF10`, `RF15`, `RF19`, `RF20` |
 
 ---
 
@@ -176,6 +178,7 @@ Mapeamento ponta a ponta da experiência dos perfis (**Cliente**, **Barbeiro** e
 * **Problema:** Barbearias de pequeno e médio porte perdem tempo interrompendo cortes para responder mensagens no WhatsApp, sofrem com choques de horário e têm alta taxa de horários ociosos por cancelamentos não registrados.
 * **Solução (Corte Logo):** Plataforma web responsiva onde o cliente visualiza serviços e horários reais disponíveis e agenda de forma autônoma, enquanto o barbeiro controla sua agenda diária e o admin gerencia o funcionamento da unidade.
 * **Meta SMART (A01):** Publicar até **07/12/2026** a versão `v1.0.0` em link público contendo os **11 requisitos Must Have**, cobertura de testes automatizados **≥ 60%** e documentação completa de engenharia e gestão.
+* **Resultado:** meta cumprida antes do prazo. A `v1.0.0 · MVP` saiu em 30/11 com os 11 *Must* e os *Should*, e a `v1.1.0 · Identidade e experiência` em 02/12. São **318 testes e 98,5% de cobertura**.
 * **Fora de Escopo (v1.0):** Pagamento online, fila de espera em tempo real, sistema de avaliação/estrelas, aplicativo mobile nativo e suporte multi-barbearias.
 
 ### Ficha 2 — Backlog Priorizado (MoSCoW) e Critérios de Aceitação
@@ -184,25 +187,29 @@ Mapeamento ponta a ponta da experiência dos perfis (**Cliente**, **Barbeiro** e
   * *Serviços e Operação:* `RF12` (Cadastrar serviços), `RF13` (Listar serviços), `RF18` (Horário de funcionamento).
   * *Agendamento:* `RF05` (Ver horários disponíveis), `RF06` (Agendar horário), `RF07` (Cancelar agendamento), `RF09` (Agenda diária do barbeiro).
 * **Should Have (Marco IT3 em 06/12 — sujeito à regra de corte do Risco R1):**
-  * `RF08` (Histórico do cliente), `RF10` (Bloqueio manual de horário), `RF11` (Confirmar/recusar agendamento), `RF16` (Visão geral admin), `RF17` (Gerenciar barbeiros).
-* **Could Have:** `RF14` e `RF15` (Notificações por e-mail).
+  * `RF08` (Histórico do cliente), `RF10` (Bloqueio manual de horário), `RF15` (Aviso no painel do barbeiro), `RF16` (Visão geral admin, pelo Django Admin), `RF17` (Gerenciar barbeiros, pelo Django Admin), `RF19` (Barbeiro agenda para um cliente) e `RF20` (Barbeiro cancela, com avisos e bloqueios na agenda). Todos entregues na `v1.0.0`.
+* **Won't (retirado):** `RF11` (Confirmar/recusar agendamento). Saiu em 28/11: o agendamento nasce confirmado (ADR 0006).
+* **Could Have:** `RF14` (E-mail de confirmação), não implementado. O `RF15` era e-mail (*Could*) e virou aviso no painel (*Should*).
+* **Mudanças de escopo:** registradas com ADR (0006 a 0008) e no A10.
 
 ### Ficha 3 — Rastreabilidade (Jornada × Processo × Arquitetura × Testes)
 * **Processo (BPMN To-Be):** 3 raias (*Cliente, Sistema Corte Logo, Barbeiro*) cobrindo desde a consulta de disponibilidade (`U4`) até a atualização da agenda (`U7`).
 * **Stack Tecnológica:** Python + Django + PostgreSQL (com fallback/demo local ensaiada sem dependência de CDN externa — mitigação do Risco R5).
-* **Garantia de Qualidade:** Cada requisito *Must* possui critérios de aceitação testáveis (Dado/Quando/Então) vinculados à suíte automatizada (`≥ 60%` de cobertura).
+* **Garantia de Qualidade:** Cada requisito *Must* possui critérios de aceitação testáveis (Dado/Quando/Então) vinculados à suíte automatizada. O piso do RNF04 é `≥ 60%`, e a suíte atual tem **318 testes e 98,5%**, com 3 testes de concorrência real.
 
 ---
 
 ## 3. Roteiro da Apresentação Única (15–20 minutos — 07/12/2026)
 
-Como as entregas **IT1, IT2 e IT3** foram unificadas na defesa final de **07/12/2026** (Mudança M03), a apresentação será dividida em **4 blocos cronometrados** com participação ativa dos 3 integrantes (mitigação do Risco R2):
+Como as entregas **IT1, IT2 e IT3** foram unificadas na defesa final de **07/12/2026** (Mudança M03), a apresentação tem **8 blocos cronometrados (18 min)**, com participação ativa dos 3 integrantes (mitigação do Risco R2). O roteiro completo, com a demo passo a passo e as perguntas prováveis, está em [`docs/entregas/roteiro-apresentacao.md`](../entregas/roteiro-apresentacao.md), que é a fonte oficial.
 
-| Tempo | Bloco da Apresentação | Responsável | Conteúdo e Evidências Apresentadas |
-| :--- | :--- | :--- | :--- |
-| **00:00 – 04:00** *(4 min)* | **1. Contexto, Jornada (`U1–U7`) e Gestão (`A01–A12`)** | **Lucas (GP)** | • Apresentação do problema do **Corte Logo** e da Ficha 1 (objetivo SMART e fora de escopo).<br>• Demonstração da **Linha do Tempo `U1–U7`**.<br>• Resumo do **Plano de Gestão (`A01–A12`)**: marcos internos (27/11, 03/12, 06/12), matriz RACI (6 vias de comunicação), gestão de riscos (`R1` a `R7`) e quadro Kanban no GitHub Projects. |
-| **04:00 – 09:00** *(5 min)* | **2. Processo, Requisitos e Arquitetura** | **Matheus (Analista)** | • Fluxo **BPMN To-Be** e regras de negócio do cálculo de horários livres (Risco R3).<br>• Diagramas **UML** (Casos de Uso, Classes e Arquitetura Django + PostgreSQL).<br>• Evolução do **Protótipo no Figma** (9 telas padronizadas) para a interface final. |
-| **09:00 – 16:00** *(7 min)* | **3. Demonstração ao Vivo do Sistema (`v1.0.0`)** | **Pedro (Dev)** *(com apoio de Lucas e Matheus)* | • Navegação completa no link público (com plano de contingência local pronto caso haja oscilação de rede — Risco R5).<br>• Fluxo completo: Admin configura horário (`RF18`) → Barbeiro cria serviço (`RF12`) → Cliente cadastra (`RF01`), consulta horários livres (`RF05`), agenda (`RF06`) e cancela (`RF07`) → Barbeiro visualiza agenda (`RF09`).<br>• Evidência do **CI/CD**, cobertura de testes **≥ 60%** e release `v1.0.0`. |
-| **16:00 – 19:00** *(3 min)* | **4. Aceite (`A11`), Lições Aprendidas (`A12`) e Encerramento** | **Lucas + Equipe** | • Revisão do **Checklist de Aceite Formal (`A11`)** com os 11 requisitos *Must* entregues.<br>• Principais **Lições Aprendidas (`L01–L06`)** e roteiro de retomada/handover (`#39`).<br>• Espaço aberto para perguntas da banca/professor. |
-
-Equipe de 3 pessoas → 6 vias de comunicação (n × (n − 1)): tamanho adequado (Sommerville, p. 627).
+| # | Bloco | Tempo | Responsável | Critério |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Problema e contexto (Ficha 1) | 1 min 30 | **Lucas (GP)** | — |
+| 2 | Jornada `U1–U7` e rastreabilidade (Fichas 1 e 3) | 2 min 30 | **Lucas (GP)** | C1 |
+| 3 | Processo e requisitos: BPMN, MoSCoW e mudanças de escopo com ADR | 2 min 30 | **Matheus (Analista)** | C2 |
+| 4 | Projeto do sistema: arquitetura, UML, modelo de dados e protótipo | 2 min | **Matheus (Analista)** | C3 |
+| 5 | **Demo ao vivo da `v1.1.0`** no link público (plano B: demo local ensaiada, Risco R5) | 4 min | **Pedro (Dev)** | C4 |
+| 6 | Qualidade: CI, 318 testes, 98,5% e testes de concorrência | 1 min 30 | **Pedro (Dev)** | C5 |
+| 7 | Gestão: Kit `A01–A12`, riscos, Kanban e registro de mudanças (A10) | 2 min | **Lucas (GP)** | C6 |
+| 8 | Encerramento: 7 releases, 8 ADRs, handover (`#39`), aceite (`A11`) e lições (`L01–L06`) | 2 min | **Pedro e Matheus** | C7 |
