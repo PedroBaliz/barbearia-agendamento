@@ -201,15 +201,15 @@ Mapeamento ponta a ponta da experiência dos perfis (**Cliente**, **Barbeiro** e
 
 ## 3. Roteiro da Apresentação Única (15–20 minutos — 07/12/2026)
 
-Como as entregas **IT1, IT2 e IT3** foram unificadas na defesa final de **07/12/2026** (Mudança M03), a apresentação tem **8 blocos cronometrados (18 min)**, com participação ativa dos 3 integrantes (mitigação do Risco R2). O roteiro completo, com a demo passo a passo e as perguntas prováveis, está em [`docs/entregas/roteiro-apresentacao.md`](../entregas/roteiro-apresentacao.md), que é a fonte oficial.
+Como as entregas **IT1, IT2 e IT3** foram unificadas na defesa final de **07/12/2026** (Mudança M03), a apresentação tem **8 blocos cronometrados (17 min)**, com participação ativa dos 3 integrantes (mitigação do Risco R2). O roteiro completo, com a demo passo a passo e as perguntas prováveis, está em [`docs/entregas/roteiro-apresentacao.md`](../entregas/roteiro-apresentacao.md), que é a fonte oficial.
 
 | # | Bloco | Tempo | Responsável | Critério |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Problema e contexto (Ficha 1) | 1 min 30 | **Lucas (GP)** | — |
-| 2 | Jornada `U1–U7` e rastreabilidade (Fichas 1 e 3) | 2 min 30 | **Lucas (GP)** | C1 |
-| 3 | Processo e requisitos: BPMN, MoSCoW e mudanças de escopo com ADR | 2 min 30 | **Matheus (Analista)** | C2 |
-| 4 | Projeto do sistema: arquitetura, UML, modelo de dados e protótipo | 2 min | **Matheus (Analista)** | C3 |
+| 2 | Jornada `U1–U7` e rastreabilidade (Fichas 1 e 3), com a página de releases | 2 min 30 | **Lucas (GP)** | C1 |
+| 3 | Processo e requisitos: BPMN, MoSCoW e mudanças de escopo com ADR (ADR 0006 aberta) | 2 min 30 | **Matheus (Analista)** | C2 |
+| 4 | Projeto do sistema: arquitetura, UML, modelo de dados e protótipo, com as ADRs de arquitetura | 2 min | **Matheus (Analista)** | C3 |
 | 5 | **Demo ao vivo da `v1.1.0`** no link público (plano B: demo local ensaiada, Risco R5) | 4 min | **Pedro (Dev)** | C4 |
 | 6 | Qualidade: CI, 318 testes, 98,5% e testes de concorrência | 1 min 30 | **Pedro (Dev)** | C5 |
 | 7 | Gestão: Kit `A01–A12`, riscos, Kanban e registro de mudanças (A10) | 2 min | **Lucas (GP)** | C6 |
-| 8 | Encerramento: 7 releases, 8 ADRs, handover (`#39`), aceite (`A11`) e lições (`L01–L06`) | 2 min | **Pedro e Matheus** | C7 |
+| 8 | Encerramento: README e handover (`#39`), aceite (`A11`) e uma lição (`L01–L06`) | 1 min | **Pedro e Matheus** | C7 |

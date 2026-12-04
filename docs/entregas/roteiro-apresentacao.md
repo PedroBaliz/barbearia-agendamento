@@ -9,19 +9,21 @@
 
 **Site:** <https://corte-logo.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/corte-logo> · **Releases:** [v1.0.0 · MVP](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0) (escopo) e [v1.1.0 · Identidade e experiência](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.1.0) (identidade visual, versão da demo)
 
-## Estrutura (18 minutos)
+## Estrutura (17 minutos)
 
 | # | Bloco | Tempo | Quem fala | Critério | O que mostrar |
 |---|---|---|---|---|---|
 | 1 | Problema e contexto | 1 min 30 | Lucas | — | Barbearias pequenas agendam por WhatsApp ou caderno: conflito de horário, falta e cliente perdido. Opção B, projeto pessoal |
-| 2 | Jornada | 2 min 30 | Lucas | C1 | Linha do tempo U1–U7 (Ficha 1) e matriz de rastreabilidade (Ficha 3): problema → BPMN → requisitos → modelo → código → testes → release |
-| 3 | Processo e requisitos | 2 min 30 | Matheus | C2 | BPMN to-be (`docs/bpmn/`), histórias com critérios de aceitação nas issues, backlog MoSCoW no GitHub Projects e **mudanças de escopo com ADR** (RF11 retirado; RF19 e RF20 novos) |
-| 4 | Projeto do sistema | 2 min | Matheus | C3 | Arquitetura e UML (`docs/arquitetura/`), modelo de dados, protótipo no Figma (`docs/prototipo/`) |
-| 5 | **Demo ao vivo** | 4 min | Pedro | C4 | Roteiro da demo abaixo |
+| 2 | Jornada | 2 min 30 | Lucas | C1 | Linha do tempo U1–U7 (Ficha 1) e matriz de rastreabilidade (Ficha 3): problema → BPMN → requisitos → modelo → código → testes → release. **Mostrar a página de releases** (v0.1.0 → v1.1.0): a evolução nas três iterações |
+| 3 | Processo e requisitos | 2 min 30 | Matheus | C2 | BPMN to-be (`docs/bpmn/`), histórias com critérios de aceitação nas issues, backlog MoSCoW no GitHub Projects e **mudanças de escopo com ADR** (RF11 retirado; RF19 e RF20 novos). **Abrir a ADR 0006** ao falar do RF11: é a prova de que a mudança foi registrada com o motivo |
+| 4 | Projeto do sistema | 2 min | Matheus | C3 | Arquitetura e UML (`docs/arquitetura/`), modelo de dados, protótipo no Figma (`docs/prototipo/`). **Citar as ADRs de arquitetura** junto de cada escolha: 0001 (Django), 0002 (Vercel), 0004 (trava contra reserva dupla) e 0005 (regras em `services.py`) |
+| 5 | **Demo ao vivo** | 4 min | Pedro | C4 | Roteiro da demo abaixo. Abrir dizendo "esta é a v1.1.0, a 7ª release" |
 | 6 | Qualidade | 1 min 30 | Pedro | C5 | CI verde no PR, **318 testes, 98,5% de cobertura**, os 3 testes de concorrência, o teste instável achado e corrigido (#75) e os testes de interface com dados extremos (v1.1.0) |
 | 7 | Gestão | 2 min | Lucas | C6 | Kit A01–A12, caminho crítico, riscos com dono, EVM, Kanban ligado aos PRs e registro de mudanças (A10) |
-| 8 | Encerramento | 2 min | Pedro e Matheus | C7 | **7 releases** (v0.1.0 → v1.1.0), README, **8 ADRs**, roteiro de retomada (#39), aceite e lições (#40) |
-| | **Total** | **18 min** | | | Sobram 2 min de folga até os 20 |
+| 8 | Encerramento | 1 min | Pedro e Matheus | C7 | Como outra pessoa assume o projeto: README (20 s) e roteiro de retomada (#39); aceite e uma lição aprendida (#40); frase final |
+| | **Total** | **17 min** | | | Sobram 3 min de folga até os 20 |
+
+**Releases e ADRs não ficam para o final** (ajuste de 04/12): cada ADR aparece junto da decisão que registra (blocos 3 e 4) e as releases aparecem na rastreabilidade e na demo (blocos 2 e 5). O C7 continua coberto, e o encerramento fica curto.
 
 **Regra de ouro:** cada um apresenta a sua parte, mas **todos estudam todas**. A rubrica avalia se qualquer integrante responde sobre qualquer parte.
 
