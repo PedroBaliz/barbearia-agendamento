@@ -80,4 +80,4 @@ Todos devem saber todas. A coluna "Base" aponta onde está a resposta preparada.
 - [ ] **Matheus:** roteiro de retomada (#39); revisar o UML atualizado (PR #79)
 - [x] **Pedro:** design publicado na v1.1.0 (02/12)
 - [ ] **Pedro:** dados de demonstração preparados na véspera, em produção e no PostgreSQL local (bloqueio de almoço, cliente sem agendamento futuro); ensaiar a demo local (`runserver`) no notebook que vai para a sala
-- [ ] **Todos:** ler as notas DEC do MemorySmith e as 8 ADRs; ensaiar a demo da v1.1.0 (as telas mudaram); ensaio cruzado em 06/12 (#42), em que cada um apresenta a parte de outro
+- [ ] **Todos:** ler as notas DEC do MemorySmith e as 8 ADRs; ensaiar a demo da v1.1.0 (as telas mudaram); ensaio cruzado em 06/12 (#42), em que cada um apresenta a parte de outro, com o banco de perguntas em [`ensaio-cruzado.md`](ensaio-cruzado.md)
