@@ -102,6 +102,7 @@ Material para o ensaio da issue #42. A rubrica (C8) avalia se **todos respondem 
 | "O Django Admin não é preguiça?" | RF16 e RF17 estão feitos e testados (18 testes). É a ferramenta do framework para gestão interna, e o tempo foi para o que o cliente vê (YAGNI: BECK, *Extreme Programming Explained*, 1999). ADR 0008 |
 | "Tem um botão 'Confirmar horário'. O RF11 não voltou?" | Não. O RF11 era o **barbeiro** confirmar depois. O botão é o **cliente** revisar antes de gravar, uma prevenção de erro (NIELSEN, *10 Usability Heuristics*, 1994, heurística 5) |
 | "Por que o barbeiro não se cadastra sozinho?" | Segurança: aberto, qualquer pessoa aparecia na vitrine como barbeiro. Menor privilégio: só o admin cria contas com mais poder |
+| "Usaram IA? Então quem fez foi o Claude?" | Usamos o Claude como assistente: ele rascunhava testes a partir dos nossos critérios de aceitação, sugeria casos de borda e ajudou a achar a causa do teste instável (#75). Cada mudança passou por revisão e pelo CI, e o uso está declarado nos commits. Prova de domínio: tiramos a trava e o teste de concorrência falhou |
 | "Se o site cair agora?" | Rodamos local: sem CDN, funciona sem internet externa, e a demo local foi ensaiada na véspera (R5) |
 | "Por que mudaram o nome duas vezes?" | Identidade da equipe; não mexeu em requisito. Repositório e Vercel renomeados com redirecionamento, e está registrado no CHANGELOG e no A10 |
 
