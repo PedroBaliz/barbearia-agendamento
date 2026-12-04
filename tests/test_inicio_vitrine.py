@@ -1,4 +1,4 @@
-"""Tela inicial e vitrine (issue #88): destaques, contagem, estados vazios e dados extremos."""
+"""Tela inicial e vitrine (issues #88 e #102): "Como agendar", contagem, estados vazios e dados extremos."""
 
 from decimal import Decimal
 
@@ -24,20 +24,23 @@ def servico(barbeiro, nome, preco="40.00"):
     return Servico.objects.create(barbeiro=barbeiro, nome=nome, preco=Decimal(preco), duracao_min=30)
 
 
-def test_inicio_mostra_ate_tres_destaques(cliente_https, barbeiro):
+def test_inicio_do_visitante_mostra_como_agendar_e_nao_os_servicos(cliente_https, barbeiro):
+    """#102: a seção de serviços saiu da tela inicial; no lugar, "Como agendar" com a chamada para a vitrine."""
     for nome in ["A", "B", "C", "D"]:
         servico(barbeiro, f"Serviço {nome}")
     resposta = cliente_https.get(HOME)
-    assert [s.nome for s in resposta.context["destaques"]] == ["Serviço A", "Serviço B", "Serviço C"]
     html = resposta.content.decode()
-    assert html.count("data-servico-cartao=") == 3
-    assert "Como funciona" in html
-
-
-def test_inicio_sem_servicos_nao_mostra_destaques(cliente_https):
-    html = cliente_https.get(HOME).content.decode()
     assert "data-servico-cartao=" not in html
-    assert "Ver todos" not in html
+    assert "destaques" not in resposta.context
+    assert "Como agendar" in html
+    assert html.count('<span class="cl-passo-num">') == 3
+    assert "data-chamada" in html
+    assert f'href="{LISTA}">Ver horários livres</a>' in html
+
+
+def test_inicio_nao_consulta_os_servicos(cliente_https, django_assert_num_queries):
+    with django_assert_num_queries(0):
+        assert cliente_https.get(HOME).status_code == 200
 
 
 def test_inicio_logado_mostra_atalhos_e_nao_a_chamada(cliente_https, barbeiro):
@@ -45,7 +48,8 @@ def test_inicio_logado_mostra_atalhos_e_nao_a_chamada(cliente_https, barbeiro):
     html = cliente_https.get(HOME).content.decode()
     assert 'class="cl-atalhos"' in html
     assert reverse("agendar_para_cliente") in html
-    assert "Como funciona" not in html
+    assert "Como agendar" not in html
+    assert "data-chamada" not in html
 
 
 def test_vitrine_conta_os_servicos(cliente_https, barbeiro):

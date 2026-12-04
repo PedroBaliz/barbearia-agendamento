@@ -56,27 +56,20 @@
   </div>
 </section>
 
-<section class="cl-passos" aria-labelledby="como-funciona">
-  <h2 id="como-funciona" class="h4 mb-3">Como funciona</h2>
+<section class="cl-passos" aria-labelledby="como-agendar">
+  <h2 id="como-agendar" class="h4 mb-3">Como agendar</h2>
   <ol class="cl-passos-lista">
     <li><span class="cl-passo-num">1</span><div><strong>Escolha o serviço</strong><p class="small text-secondary mb-0">Corte, barba e o que mais a barbearia oferece, com preço e duração.</p></div></li>
     <li><span class="cl-passo-num">2</span><div><strong>Veja os horários livres</strong><p class="small text-secondary mb-0">Só aparece o que cabe na agenda do barbeiro, sem conflito.</p></div></li>
-    <li><span class="cl-passo-num">3</span><div><strong>Pronto, confirmado</strong><p class="small text-secondary mb-0">Um toque e o horário é seu. Precisa desmarcar? Cancele pelo site.</p></div></li>
+    <li><span class="cl-passo-num">3</span><div><strong>Confirme o horário</strong><p class="small text-secondary mb-0">Revise o resumo e confirme: o horário já é seu. Precisa desmarcar? Cancele pelo site.</p></div></li>
   </ol>
-</section>
-
-{% if destaques %}
-<section aria-labelledby="destaques">
-  <div class="d-flex justify-content-between align-items-end mb-3">
-    <h2 id="destaques" class="h4 mb-0">Serviços</h2>
-    <a class="small fw-semibold" href="{% url 'lista_servicos' %}">Ver todos</a>
-  </div>
-  <div class="cl-grade-servicos">
-    {% for servico in destaques %}
-    {% include "servicos/_cartao_servico.html" %}
-    {% endfor %}
+  <div class="cl-chamada" data-chamada>
+    <div>
+      <p class="cl-chamada-titulo">Pronto para o próximo corte?</p>
+      <p class="cl-chamada-texto">Escolha o serviço e veja agora os horários livres de cada barbeiro.</p>
+    </div>
+    <a class="btn btn-bb btn-lg px-4" href="{% url 'lista_servicos' %}">Ver horários livres</a>
   </div>
 </section>
-{% endif %}
 {% endif %}
 {% endblock %}
