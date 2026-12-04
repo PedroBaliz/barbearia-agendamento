@@ -298,6 +298,16 @@ a.text-bb { font-weight: 600; }
 }
 @media (min-width: 768px) { .cl-passos-lista { grid-template-columns: repeat(3, 1fr); } }
 
+/* Faixa que fecha o "Como agendar" (#102) */
+.cl-chamada {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem;
+  margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem;
+  background: var(--cl-marinho); color: #fff;
+}
+.cl-chamada-titulo { font-size: 1.25rem; font-weight: 800; margin: 0 0 0.25rem; }
+.cl-chamada-texto { margin: 0; color: rgba(255, 255, 255, 0.82); }
+@media (max-width: 575.98px) { .cl-chamada .btn { width: 100%; } }
+
 /* Boas-vindas e atalhos de quem está logado */
 .cl-boas-vindas {
   display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;

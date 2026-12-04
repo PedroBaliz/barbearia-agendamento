@@ -4,7 +4,7 @@ Mudanças relevantes de cada versão. O formato segue o [Keep a Changelog](https
 
 ## [Não lançado]
 
-Só documentação e gestão, preparando a defesa de 07/12. O sistema não mudou desde a v1.1.0.
+Documentação e gestão para a defesa de 07/12, e um ajuste na tela inicial.
 
 ### Adicionado
 
@@ -12,6 +12,7 @@ Só documentação e gestão, preparando a defesa de 07/12. O sistema não mudou
 
 ### Alterado
 
+- **Tela inicial: "Como agendar" no lugar dos serviços em destaque** (#102). A seção com 3 cartões e um botão "Agendar" em cada saiu, porque disputava atenção com o botão principal e repetia a vitrine. No lugar dela entra "Como agendar": os 3 passos e uma faixa azul-marinho com "Ver horários livres". A tela inicial não consulta mais o banco.
 - **Roteiro da apresentação revisado para a v1.1.0** (PR #96): demo em 9 passos com tempo marcado (4 min), preparação na véspera, números atualizados (318 testes, 7 releases) e 4 perguntas novas sobre o design.
 - **Plano B do risco R5 sem vídeo** (PR #97): a apresentação é ao vivo na sala, e a contingência passa a ser a demo local ensaiada na véspera. Atualizado no roteiro, no A07 (`docs/gestao/README.md`) e no kit.
 - **Novos nomes das releases** (PR #98): `v1.0.0 · MVP` e `v1.1.0 · Identidade e experiência`, também nos milestones. As tags não mudaram.

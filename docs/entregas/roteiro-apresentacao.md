@@ -37,7 +37,7 @@ A demo usa a **v1.1.0**, com a identidade Corte Logo. As telas mudaram em relaç
 
 | Passo | Tempo | Tela | O que fazer | O que dizer |
 |---|---|---|---|---|
-| 1 | 0:20 | Início `/` (deslogado) | Mostrar a chamada e o "Como funciona" | "A proposta em uma frase: agendar sem mensagem nem espera. Esta é a identidade da v1.1.0, com as cores da logo" |
+| 1 | 0:20 | Início `/` (deslogado) | Mostrar a chamada e o "Como agendar", que fecha com "Ver horários livres" | "A proposta em uma frase: agendar sem mensagem nem espera. Esta é a identidade da v1.1.0, com as cores da logo" |
 | 2 | 0:20 | Vitrine `/servicos/` | Filtrar por barbeiro | "Qualquer pessoa vê serviços, preços, duração e barbeiro" (RF13) |
 | 3 | 0:50 | Agendar (aba do cliente) | Escolher o serviço, tocar num dia nos atalhos, escolher um horário, mostrar o resumo e **Confirmar horário** | "As etapas mostram onde o cliente está. A grade vai de 15 em 15 min e só mostra o que cabe no expediente, sem conflito nem bloqueio (RF05). Ele confere o resumo e confirma; o horário já nasce confirmado, sem esperar o barbeiro (RF06, ADR 0006)" |
 | 4 | 0:20 | Meus agendamentos | Apontar o cartão "Horário confirmado" e as cores dos status | "Próximos e anteriores, com o preço gravado e o status em cores (RF08). Dá para cancelar o que ainda não começou (RF07)" |
