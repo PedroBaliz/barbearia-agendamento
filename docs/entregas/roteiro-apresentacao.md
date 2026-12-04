@@ -9,6 +9,8 @@
 
 **Site:** <https://corte-logo.vercel.app> · **Repositório:** <https://github.com/PedroBaliz/corte-logo> · **Releases:** [v1.0.0 · MVP](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.0.0) (escopo) e [v1.1.0 · Identidade e experiência](https://github.com/PedroBaliz/corte-logo/releases/tag/v1.1.0) (identidade visual, versão da demo)
 
+**Slides (Google Slides):** <https://docs.google.com/presentation/d/15-VGo_p6Rqp4UDYhnW-bRohs7_pmlZTUttiSO_dV4ag/edit>. São 11 slides, um por bloco, com a fala nas anotações do apresentador. Na véspera, baixar em PDF (Arquivo → Fazer download → PDF) para o plano B sem internet.
+
 ## Estrutura (17 min 30)
 
 | # | Bloco | Tempo | Quem fala | Critério | O que mostrar |
